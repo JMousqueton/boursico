@@ -5,6 +5,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 from functools import wraps
 
 from flask import abort, current_app, flash, g, jsonify, redirect, request, session, url_for
@@ -145,6 +146,10 @@ def send_email(to: str, subject: str, body: str, html: str | None = None):
         return
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = cfg["MAIL_FROM"], to, subject
+    # Message-ID et Date : leur absence fait monter le score spam chez la plupart des fournisseurs.
+    sender_domain = parseaddr(cfg["MAIL_FROM"])[1].rpartition("@")[2] or cfg["RP_ID"]
+    msg["Message-ID"] = make_msgid(domain=sender_domain)
+    msg["Date"] = formatdate(localtime=True)
     msg.set_content(body)
     if html:
         msg.add_alternative(html, subtype="html")
