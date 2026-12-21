@@ -43,7 +43,8 @@ def api_metrics():
     from datetime import datetime, timedelta
     from zoneinfo import ZoneInfo
     from flask import jsonify
-    tz = ZoneInfo(current_app.config["TIMEZONE"])
+    from .tz import display_tz
+    tz = display_tz()
     db = get_db()
     today = datetime.now(tz).replace(hour=0, minute=0, second=0, microsecond=0)
     days = [today - timedelta(days=i) for i in range(29, -1, -1)]

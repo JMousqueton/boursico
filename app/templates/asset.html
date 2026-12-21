@@ -44,12 +44,13 @@
       <div class="row wrap">
         <div><label>{{ _("Acheter quand le cours tombe à (€)") }}</label><input name="trigger" inputmode="decimal" required value="{{ '%.2f'|format(a.last_price_eur * 0.95) }}"></div>
         <div><label>{{ _("Quantité") }}</label><input name="quantity" inputmode="decimal" required placeholder="{{ '1' if a.kind == 'stock' else '0,01' }}"></div>
+        <div class="break"></div>
         <button class="btn small">{{ _("Programmer") }}</button>
       </div>
     </form>
     {% set buys = orders|selectattr('kind','equalto','limit_buy')|list %}{% if buys %}<ul class="plain">{% for o in buys %}<li><span><span class="chip up">{{ _("Achat limite") }}</span> ≤ <b>{{ o.trigger_price_eur|eur }}</b> · {{ o.quantity|qty }}</span>
       <form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}</ul>{% endif %}
-    {% set queued = orders|selectattr('kind','in',['queued_buy','queued_sell'])|list %}{% if queued %}<h3>{{ _("En file pour l'ouverture") }}</h3><ul class="plain">{% for o in queued %}<li><span><span class="chip {{ 'up' if o.kind == 'queued_buy' else 'down' }}">{{ _("Achat") if o.kind == 'queued_buy' else _("Vente") }}</span> {{ o.quantity|qty }}</span>
+    {% set queued = orders|selectattr('kind','in',['queued_buy','queued_sell'])|list %}{% if queued %}<h3>{{ _("En file pour l'ouverture") }}</h3><ul class="plain">{% for o in queued %}<li><span><span class="chip {{ 'up' if o.kind == 'queued_buy' else 'down' }}"{% if queue_tip %} title="{{ queue_tip }}"{% endif %}>{{ _("Achat") if o.kind == 'queued_buy' else _("Vente") }}</span> {{ o.quantity|qty }}</span>
       <form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}</ul>{% endif %}
     <h2><i class="fa-solid fa-bell"></i> {{ _("Alerte de prix") }}</h2>
     <form method="post" action="{{ url_for('main.alert_create') }}" class="autoform">

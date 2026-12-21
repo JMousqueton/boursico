@@ -10,6 +10,7 @@ from .i18n import t
 from .db import audit, get_db
 from . import market as mk
 from .market import MARKETS
+from .tz import display_tz, valid_zones
 from .security import check_csrf, client_ip, limit, login_required
 
 bp = Blueprint("main", __name__)
@@ -62,20 +63,40 @@ def index():
     return render_template("index.html", top=top, stats=stats)
 
 
+def _queue_tip(market):
+    """Infobulle d'un ordre « à l'ouverture » : heure locale de la prochaine ouverture de la place."""
+    from zoneinfo import ZoneInfo
+    from . import hours
+    tz = display_tz()
+    now = time.time()
+    if market not in hours.SESSIONS:
+        return ""
+    if hours.is_open(market, now):
+        return t("Marché ouvert : exécution à la prochaine mise à jour des cours.")
+    no = hours.next_open(market, now)
+    if not no:
+        return ""
+    loc = no.astimezone(tz)
+    return t("Ouverture : {when}", when=loc.strftime("%d/%m %H:%M") + " (" + loc.tzname() + ")"
+             + ("" if no.tzinfo.key == tz.key else " · " + no.strftime("%H:%M") + " " + no.tzname()))
+
+
 @bp.route("/dashboard")
 @login_required
 def dashboard():
     db = get_db()
     s = game.summary(db, g.user)
-    orders = db.execute("SELECT o.*, a.symbol, a.name, a.last_price_eur FROM conditional_orders o JOIN assets a ON a.id=o.asset_id "
+    orders = db.execute("SELECT o.*, a.symbol, a.name, a.market, a.last_price_eur FROM conditional_orders o JOIN assets a ON a.id=o.asset_id "
                         "WHERE o.user_id=? ORDER BY (o.status='pending') DESC, o.id DESC LIMIT 50", (g.user["id"],)).fetchall()
+    orders = [{**dict(o), "open_tip": _queue_tip(o["market"]) if o["kind"] in ("queued_buy", "queued_sell") and o["status"] == "pending" else ""}
+              for o in orders]
     pending = {}
     for o in orders:
         if o["status"] == "pending":
             pending[(o["asset_id"], o["kind"])] = pending.get((o["asset_id"], o["kind"]), 0) + 1
     rank = next((r["rank"] for r in game.overall_leaderboard(db, 0) if r["user"]["id"] == g.user["id"]), None)
     from zoneinfo import ZoneInfo
-    tz = ZoneInfo(current_app.config["TIMEZONE"])
+    tz = display_tz()
     for p in s["positions"]:   # infobulle : prochaine ouverture à l'heure locale du joueur (et de la place)
         nc = p.get("next_close")
         if p["open"] and nc:   # marché ouvert : temps restant avant la fermeture
@@ -165,11 +186,12 @@ def asset(symbol):
     blocked = game.trade_block(db, a)
     orders = db.execute("SELECT * FROM conditional_orders WHERE user_id=? AND asset_id=? AND status='pending' ORDER BY id DESC",
                         (g.user["id"], a["id"])).fetchall()
+    queue_tip = _queue_tip(a["market"]) if a["kind"] == "stock" else ""
     alerts = db.execute("SELECT * FROM price_alerts WHERE user_id=? AND asset_id=? AND status='pending' ORDER BY id DESC",
                         (g.user["id"], a["id"])).fetchall()
     watched = bool(db.execute("SELECT 1 FROM watchlist WHERE user_id=? AND asset_id=?", (g.user["id"], a["id"])).fetchone())
     others = db.execute("SELECT symbol,name FROM assets WHERE enabled=1 AND id<>? ORDER BY symbol", (a["id"],)).fetchall()
-    return render_template("asset.html", a=a, pos=pos, orders=orders, markets=MARKETS, fee_pct=game.fee_rate(db, a),
+    return render_template("asset.html", queue_tip=queue_tip, a=a, pos=pos, orders=orders, markets=MARKETS, fee_pct=game.fee_rate(db, a),
                            alerts=alerts, watched=watched, others=others, spread=float(get_setting(db, "spread_pct")),
                            block=t(blocked[0], **blocked[1]) if blocked else None, can_queue=game.can_queue(db, a),
                            is_open=hours.is_open(a["market"], time.time()) if a["kind"] == "stock" else None,
@@ -424,19 +446,22 @@ def profile():
         db.execute("UPDATE users SET notify_email=? WHERE id=?", (1 if request.form.get("notify_email") else 0, g.user["id"]))
         if name and not re.fullmatch(r"[\w .\-]{3,20}", name):
             flash(t("Pseudo : 3 à 20 caractères (lettres, chiffres, espace, _ . -)."), "error")
+        elif request.form.get("timezone") and request.form.get("timezone") not in valid_zones():
+            flash(t("Fuseau horaire invalide."), "error")
         elif public and not name:
             flash(t("Choisissez un pseudo pour rendre votre profil public."), "error")
         elif name and db.execute("SELECT 1 FROM users WHERE lower(display_name)=lower(?) AND id<>?",
                                  (name, g.user["id"])).fetchone():
             flash(t("Ce pseudo est déjà pris."), "error")
         else:
-            db.execute("UPDATE users SET display_name=?, is_public=? WHERE id=?", (name or None, public, g.user["id"]))
+            db.execute("UPDATE users SET display_name=?, is_public=?, timezone=? WHERE id=?",
+                       (name or None, public, request.form.get("timezone") or None, g.user["id"]))
             audit(db, "profile.updated", g.user["id"], client_ip(), f"public={public}")
             flash(t("Profil mis à jour."), "success")
         return redirect(url_for("main.profile"))
     creds = db.execute("SELECT id,name,created_at,last_used FROM credentials WHERE user_id=?", (g.user["id"],)).fetchall()
     badges, n_badges = features.badges_for(db, g.user)
-    return render_template("profile.html", creds=creds, badges=badges, n_badges=n_badges, all_badges=features.BADGES)
+    return render_template("profile.html", zones=valid_zones(), server_tz=current_app.config["TIMEZONE"], creds=creds, badges=badges, n_badges=n_badges, all_badges=features.BADGES)
 
 
 # ------------------------------------------------------------------ API JSON (graphiques dynamiques)
@@ -459,7 +484,7 @@ def api_portfolio():
 def api_fees():
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    tz = ZoneInfo(current_app.config["TIMEZONE"])
+    tz = display_tz()
     days = {}
     for r in get_db().execute("SELECT ts, fee_eur FROM transactions WHERE user_id=? ORDER BY ts", (g.user["id"],)):
         d = datetime.fromtimestamp(r["ts"], tz).strftime("%Y-%m-%d")
@@ -688,7 +713,7 @@ def _csv(name, header, rows):
 def export_csv(what):
     from datetime import datetime
     from zoneinfo import ZoneInfo
-    tz = ZoneInfo(current_app.config["TIMEZONE"])
+    tz = display_tz()
     iso = lambda ts: datetime.fromtimestamp(ts, tz).strftime("%Y-%m-%d %H:%M:%S")  # noqa: E731
     db, uid = get_db(), g.user["id"]
     if what == "transactions":

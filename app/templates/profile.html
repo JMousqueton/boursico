@@ -9,6 +9,10 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="dn">{{ _("Pseudo public") }}</label>
     <input id="dn" name="display_name" maxlength="20" value="{{ g.user.display_name or '' }}" placeholder="{{ _("ex. WolfOfParis") }}">
+    <label for="tzs">{{ _("Fuseau horaire d'affichage") }}</label>
+    <select id="tzs" name="timezone"><option value="">{{ _("Par défaut du serveur") }} ({{ server_tz }})</option>
+      {% for z in zones %}<option value="{{ z }}" {{ 'selected' if g.user.timezone == z }}>{{ z }}</option>{% endfor %}</select>
+    <p class="muted small">{{ _("Dates, heures d'ouverture des marchés et graphiques s'affichent dans ce fuseau. Les classements et défis restent calés sur le fuseau du serveur.") }}</p>
     <label class="check"><input type="checkbox" name="is_public" {{ 'checked' if g.user.is_public }}> {{ _("Profil public (sinon vous apparaissez comme User#{h})", h=g.user.handle) }}</label>
     <label class="check"><input type="checkbox" name="notify_email" {{ 'checked' if g.user.notify_email }}> {{ _("Me prévenir par email (ordres automatiques, alertes, dividendes)") }}</label>
     <button class="btn">{{ _("Enregistrer") }}</button>

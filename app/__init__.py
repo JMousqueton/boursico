@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from flask import Flask, g, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import admin, auth, backup, db as dbm, i18n, leagues, logos, market, security, teams, views
+from . import admin, auth, backup, db as dbm, i18n, leagues, logos, market, security, teams, tz as tzmod, views
 from .config import Config
 from .game import public_name
 
@@ -66,7 +66,7 @@ def create_app(config=None):
     def fmt_dt(ts):
         if not ts:
             return "—"
-        return datetime.fromtimestamp(ts, tz).strftime("%Y-%m-%d %H:%M" if en() else "%d/%m/%Y %H:%M")
+        return datetime.fromtimestamp(ts, tzmod.display_tz()).strftime("%Y-%m-%d %H:%M" if en() else "%d/%m/%Y %H:%M")
 
     app.jinja_env.filters.update(
         eur=lambda v: "—" if v is None else (("€" + fmt_num(v)) if en() else fmt_num(v) + "\u00a0€"),

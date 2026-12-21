@@ -273,6 +273,8 @@ def init_db(path):
         db.execute("ALTER TABLE conditional_orders ADD COLUMN kind TEXT NOT NULL DEFAULT 'take_profit'")
     if "quantity" not in [r[1] for r in db.execute("PRAGMA table_info(conditional_orders)")]:
         db.execute("ALTER TABLE conditional_orders ADD COLUMN quantity REAL")   # ordres limite d'achat
+    if "timezone" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
+        db.execute("ALTER TABLE users ADD COLUMN timezone TEXT")   # fuseau d'affichage choisi par le joueur
     if "notify_email" not in [r[1] for r in db.execute("PRAGMA table_info(users)")]:
         db.execute("ALTER TABLE users ADD COLUMN notify_email INTEGER NOT NULL DEFAULT 1")
     for sym, name in DEFAULT_BENCHMARKS:

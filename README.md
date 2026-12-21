@@ -81,3 +81,7 @@ Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/te
 - **Docker** : `docker compose up -d --build` ; la base et les sauvegardes vivent dans le volume `/data`. Renseignez `.env` (`BASE_URL`, `SECRET_KEY`, `ADMIN_EMAILS`, `SMTP_*`, `TRUSTED_PROXIES=1`). Sonde de santé : `/healthz`.
 - **Proxy HTTPS** : exemple Caddy (certificat automatique) — `finsim.example.com { reverse_proxy 127.0.0.1:8000 }`.
 - Renseignez `SECRET_KEY` (`python -c "import secrets;print(secrets.token_hex(32))"`) et ne gardez jamais `LOCALMODE=yes` en production (certificats TLS non vérifiés).
+
+## Mise à jour
+
+`python3 update.py` : `git fetch`, `git pull --ff-only` s'il y a du nouveau, puis `pip install -r requirements.txt` uniquement si `requirements.txt` a changé (empreinte gardée dans `instance/.requirements.sha256`). `--check` vérifie sans rien modifier (code de sortie 1 si une mise à jour est disponible), `--force-pip` force la réinstallation. Le script refuse de tirer s'il y a des modifications locales non commitées, et ne redémarre pas l'application.

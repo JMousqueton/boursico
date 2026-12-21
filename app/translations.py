@@ -1,5 +1,8 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Fuseau horaire d'affichage": "Display time zone", "Par défaut du serveur": "Server default", "Fuseau horaire invalide.": "Invalid time zone.",
+    "Dates, heures d'ouverture des marchés et graphiques s'affichent dans ce fuseau. Les classements et défis restent calés sur le fuseau du serveur.": "Dates, market opening times and charts are shown in this time zone. Leaderboards and challenges stay on the server's time zone.",
+    "Marché ouvert : exécution à la prochaine mise à jour des cours.": "Market open: executed at the next price update.",
     "Logos fournis par": "Logos provided by",
     "Par actif": "By asset", "Par marché": "By market",
     "Indicateurs de risque": "Risk indicators", "Défis de la semaine": "This week's challenges",

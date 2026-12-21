@@ -4,7 +4,7 @@
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   Chart.defaults.color = css('--muted'); Chart.defaults.borderColor = css('--line');
   const fmtE = v => new Intl.NumberFormat(SF.I.locale, { style: 'currency', currency: 'EUR' }).format(v);
-  const label = (ts, long) => new Date(ts * 1000).toLocaleString(SF.I.locale, long ? { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit' });
+  const label = (ts, long) => new Date(ts * 1000).toLocaleString(SF.I.locale, long ? { timeZone: SF.I.tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } : { timeZone: SF.I.tz, day: '2-digit', month: '2-digit' });
 
   async function getJSON(url) { const r = await fetch(url, { credentials: 'same-origin' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 
