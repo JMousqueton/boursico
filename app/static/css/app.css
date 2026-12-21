@@ -118,3 +118,4 @@ table.big td:first-child{min-width:12rem}
 .row.wrap>div{flex:1 1 150px;min-width:0}.row.wrap input,.row.wrap select{width:100%;min-width:0;max-width:100%}.row.wrap label{display:block}
 .row.wrap>.break{flex-basis:100%;height:0;margin:0}.row.wrap>.break+.btn{margin-top:.5rem}
 .row.wrap{align-items:flex-end}
+#trade .row+.row{margin-top:.8rem}
