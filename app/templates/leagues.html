@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ _("Ligues") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-people-group"></i> {{ _("Ligues privées") }}</h1>
+<p class="muted">{{ _("Une ligue est un classement réservé à vos amis ou collègues : créez-en une et partagez son code d'invitation.") }}</p>
+<section class="grid cols2">
+  <div class="card"><h2><i class="fa-solid fa-plus"></i> {{ _("Créer une ligue") }}</h2>
+    <form method="post" action="{{ url_for('leagues.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="lname">{{ _("Nom de la ligue") }}</label><input id="lname" name="name" required minlength="3" maxlength="30" autocomplete="off">
+      <button class="btn small">{{ _("Créer") }}</button></form></div>
+  <div class="card"><h2><i class="fa-solid fa-key"></i> {{ _("Rejoindre avec un code") }}</h2>
+    <form method="post" action="{{ url_for('leagues.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="lcode">{{ _("Code d'invitation") }}</label><input id="lcode" name="code" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="ABCD2345">
+      <button class="btn small">{{ _("Rejoindre") }}</button></form></div>
+</section>
+<div class="card"><h2>{{ _("Mes ligues") }}</h2>
+  <div class="table-wrap"><table><thead><tr><th>{{ _("Ligue") }}</th><th class="r">{{ _("Membres") }}</th></tr></thead><tbody>
+  {% for l in leagues %}<tr><td><a href="{{ url_for('leagues.show', lid=l.id) }}"><b>{{ l.name }}</b></a>{% if l.owner_id == g.user.id %} <span class="chip">{{ _("Créateur") }}</span>{% endif %}</td><td class="r">{{ l.n }}</td></tr>
+  {% else %}<tr><td colspan="2" class="muted center">{{ _("Vous ne participez à aucune ligue.") }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

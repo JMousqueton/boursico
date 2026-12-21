@@ -1,0 +1,41 @@
+# --- Secrets & configuration locale (ne jamais committer) ---
+.env
+.env.*
+!.env.example
+instance/
+*.pem
+*.key
+
+# --- Données d'exécution ---
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+backups/
+tmp/
+logs/
+*.log
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# --- Éditeurs / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.bak
+
+# --- Outils locaux (Claude Code) ---
+.claude/settings.local.json

@@ -1,0 +1,124 @@
+{% extends "base.html" %}{% block title %}{{ _("Règles du jeu") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-book"></i> {{ _("Règles du jeu") }}</h1>
+<section class="grid cols3">
+  <div class="card stat"><span class="label">{{ _("Capital de départ") }}</span><b>{{ cash|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Frais de courtage") }}</span><b>{{ fee|num }} %</b></div>
+  <div class="card stat"><span class="label">{{ _("Mise à jour des cours") }}</span><b>{{ _("Toutes les heures") }}</b></div>
+</section>
+<div class="rules">
+<section class="card"><h2><i class="fa-solid fa-bullseye"></i> {{ _("Objectif") }}</h2>
+  <p>{{ _("Faire fructifier un capital virtuel mieux que les autres joueurs. Aucun argent réel n'est en jeu et rien ici n'est un conseil en investissement.") }}</p></section>
+<section class="card"><h2><i class="fa-solid fa-piggy-bank"></i> {{ _("Capital de départ") }}</h2>
+  <ul>
+    <li>{{ _("Chaque nouveau joueur démarre avec {cash} de liquidités.", cash=cash|eur) }}</li>
+    <li>{{ _("Ce montant est réglé par l'administrateur ; une modification ne s'applique qu'aux nouveaux joueurs.") }}</li>
+    <li>{{ _("Votre performance est toujours calculée par rapport à votre propre capital de départ.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-globe"></i> {{ _("Marchés disponibles") }}</h2>
+  <ul>
+    <li>{{ _("Actions françaises (Euronext Paris), américaines, allemandes (Xetra) et britanniques (Londres).") }}</li>
+    <li>{{ _("Cryptomonnaies : Bitcoin (BTC), Monero (XMR), Ethereum, Solana, Litecoin et toute crypto cotée en USD ou EUR.") }}</li>
+    <li>{{ _("Un actif manquant ? Tapez son code ou son nom dans la recherche de la page Marchés : il peut être ajouté en un clic (20 ajouts par heure et par joueur).") }}</li>
+    <li>{{ _("Tous les montants sont affichés en euros ; les autres devises sont converties au taux du moment.") }}</li>
+  </ul></section>
+<section class="card wide"><h2><i class="fa-solid fa-users"></i> {{ _("Équipes et ligues") }}</h2>
+  <p>{{ _("Les deux se rejoignent avec un code d'invitation, mais elles ne servent pas à la même chose :") }}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>{{ _("Ligue") }}</th><th>{{ _("Équipe") }}</th></tr></thead><tbody>
+    <tr><th>{{ _("But") }}</th><td>{{ _("Un classement privé entre amis ou collègues") }}</td><td>{{ _("Un groupe qui joue ensemble contre d'autres groupes") }}</td></tr>
+    <tr><th>{{ _("Ce qui est classé") }}</th><td>{{ _("Les joueurs de la ligue entre eux") }}</td><td>{{ _("Les équipes entre elles") }}</td></tr>
+    <tr><th>{{ _("Score") }}</th><td>{{ _("Performance de chaque joueur") }}</td><td>{{ _("Moyenne des performances des membres : la taille ne donne aucun avantage") }}</td></tr>
+    <tr><th>{{ _("Appartenance") }}</th><td>{{ _("Plusieurs ligues possibles (10 au maximum, dont 5 créées)") }}</td><td>{{ _("Une seule équipe par joueur") }}</td></tr>
+    <tr><th>{{ _("Visibilité") }}</th><td>{{ _("Privée : visible uniquement par ses membres") }}</td><td>{{ _("Publique : classement et pages visibles de tous, même sans compte") }}</td></tr>
+    <tr><th>{{ _("Taille maximum") }}</th><td>100</td><td>20</td></tr>
+    <tr><th>{{ _("Chef") }}</th><td>{{ _("Le créateur peut retirer des membres ou supprimer la ligue") }}</td><td>{{ _("Le chef peut retirer des membres ou dissoudre l'équipe ; il ne peut pas la quitter sans la dissoudre") }}</td></tr>
+    </tbody></table></div>
+  <p class="muted">{{ _("Vous pouvez être dans plusieurs ligues et dans une équipe en même temps : les deux fonctionnent séparément. Les profils privés apparaissent sous la forme User#xxxx dans les deux cas.") }}</p>
+</section>
+<section class="card"><h2><i class="fa-solid fa-flag-checkered"></i> {{ _("Défis hebdomadaires et indicateurs de risque") }}</h2>
+  <ul>
+    <li>{{ _("Chaque semaine (lundi 00h00 à dimanche 24h00, heure locale) cinq défis sont proposés : battre le CAC 40, battre le S&P 500, finir dans le vert, passer 3 ordres, acheter sur 3 marchés. Le bilan est figé le lundi ; chaque défi réussi donne une notification et fait progresser les badges Challenger et Maître des défis.") }}</li>
+    <li>{{ _("Les défis « battre un indice » comparent la performance de votre portefeuille à celle de l'indice sur la semaine ; ils exigent d'avoir déjà passé un ordre.") }}</li>
+    <li>{{ _("La page Stats affiche la baisse maximale (plus forte chute depuis un sommet), la volatilité annualisée et un ratio de Sharpe simplifié (sans taux sans risque), calculés sur les valorisations quotidiennes. Ces indicateurs sont informatifs.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-clock"></i> {{ _("Cours et exécution des ordres") }}</h2>
+  <ul>
+    <li>{{ _("Les cours sont actualisés toutes les heures, pile à l'heure ; chaque ordre est exécuté au dernier cours connu, pas au cours en direct.") }}</li>
+    <li>{{ _("Les actions s'achètent par quantité entière ; les cryptos peuvent être fractionnées jusqu'à 8 décimales.") }}</li>
+    <li>{{ _("Vous ne pouvez vendre que ce que vous détenez : pas de vente à découvert, pas d'effet de levier, pas de découvert de liquidités.") }}</li>
+    {% if enforce %}<li>{{ _("Les ordres sur actions ne sont acceptés que pendant les séances de bourse (lundi au vendredi, hors 1er janvier et 25 décembre ; les autres jours fériés ne sont pas gérés). Les cryptos s'échangent 24 h/24.") }}</li>
+    <li>{{ _("Juste après l'ouverture, les ordres restent bloqués jusqu'au premier cours de la séance (mise à jour à l'heure pile) pour que personne n'achète sur un cours de la veille.") }}</li>
+    {% else %}<li>{{ _("Les horaires d'ouverture des bourses ne sont pas pris en compte : vous pouvez passer un ordre à tout moment, au dernier cours connu.") }}</li>{% endif %}
+    <li>{{ _("Si le cours d'un actif n'a pas pu être mis à jour depuis plus de {h} h, il est signalé « périmé » et les ordres sur cet actif sont refusés.", h="%g"|format(stale_h)) }}</li>
+  </ul></section>
+{% if enforce %}<section class="card"><h2><i class="fa-solid fa-door-open"></i> {{ _("Horaires des bourses") }}</h2>
+  <ul>{% for m, (z, o, c) in sessions.items() %}<li><b>{{ _(markets[m]) }}</b> : {{ '%02d:%02d'|format(o[0], o[1]) }}–{{ '%02d:%02d'|format(c[0], c[1]) }} ({{ z }})</li>{% endfor %}</ul></section>{% endif %}
+<section class="card"><h2><i class="fa-solid fa-receipt"></i> {{ _("Frais de courtage") }}</h2>
+  <ul>
+    <li>{{ _("Chaque achat et chaque vente supporte {fee} % de frais, calculés sur le montant de l'ordre.", fee=fee|num) }}</li>
+    <li>{{ _("À l'achat, les frais s'ajoutent au prix ; à la vente, ils sont déduits du produit.") }}</li>
+    <li>{{ _("Exemple : acheter 1 000 € d'actions coûte {total} ; les revendre au même cours rapporte {back}.", total=(1000 * (1 + fee / 100))|eur, back=(1000 * (1 - fee / 100))|eur) }}</li>
+    <li>{{ _("Le total des frais payés est visible sur la page Statistiques.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-scale-unbalanced"></i> {{ _("Écart achat/vente et frais de change") }}</h2>
+  <ul>
+    <li>{{ _("Écart achat/vente : un ordre n'est pas exécuté exactement au cours constaté. Vous achetez {h} % plus cher et vous vendez {h} % moins cher (écart total de {s} %).", h=(spread / 2)|num, s=spread|num) }}</li>
+    <li>{{ _("Frais de change : les actions cotées hors euro (américaines, britanniques…) supportent {fx} % de frais supplémentaires à chaque ordre, en plus du courtage. Les cryptos et les actions en euro n'en paient pas.", fx=fx_fee|num) }}</li>
+    <li>{{ _("Les achats et ventes rapides sont donc moins rentables : l'aller-retour coûte au minimum frais + écart.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-hourglass-half"></i> {{ _("Achat limite, alertes et favoris") }}</h2>
+  <ul>
+    <li>{{ _("Achat limite : depuis la page d'un actif, programmez l'achat d'une quantité dès que le cours tombe au seuil (inférieur au cours actuel). Il est vérifié à chaque mise à jour des cours ; si vos liquidités sont alors insuffisantes, l'ordre expire.") }}</li>
+    <li>{{ _("Alerte de prix : recevez une notification (et un email) quand un actif franchit le prix choisi.") }}</li>
+    <li>{{ _("Favoris : l'étoile d'un actif l'ajoute à votre liste de suivi, filtrable dans la page Marchés.") }}</li>
+    <li>{{ _("Vous êtes aussi notifié à l'exécution de vos ordres automatiques et au versement d'un dividende ; les emails se désactivent dans votre profil.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-hand-holding-dollar"></i> {{ _("Dividendes") }}</h2>
+  <ul>
+    <li>{{ _("Si vous détenez une action avant sa date de détachement, le dividende brut (converti en euros) est versé sur vos liquidités, sans frais ni impôt.") }}</li>
+    <li>{{ _("Les dividendes sont vérifiés une fois par jour ; seuls ceux détachés ces 14 derniers jours sont versés. Ils comptent dans votre performance et dans le classement par marché.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-bullseye"></i> {{ _("Ventes automatiques") }}</h2>
+  <ul>
+    <li>{{ _("Sur chaque position, vous pouvez programmer la vente d'une partie (en %) ou de la totalité si le cours dépasse un seuil.") }}</li>
+    <li>{{ _("Le seuil est vérifié à chaque mise à jour des cours ; la vente se fait au cours constaté, frais inclus, et pas forcément au seuil exact.") }}</li>
+    <li>{{ _("Le seuil doit être supérieur au cours actuel. Pour les actions, la quantité vendue est arrondie à l'entier (au moins 1).") }}</li>
+    <li>{{ _("Stop-loss : même principe en sens inverse, la vente se déclenche si le cours tombe au seuil ou en dessous (seuil inférieur au cours actuel). Le cours n'étant vérifié que toutes les heures, la vente peut avoir lieu nettement sous le seuil si le prix chute vite : le stop-loss limite les pertes sans les garantir.") }}</li>
+    <li>{{ _("Si une vente de 100 % se déclenche, les autres ordres en attente sur la même position expirent d'eux-mêmes.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-scale-balanced"></i> {{ _("Valeur et performance") }}</h2>
+  <ul>
+    <li>{{ _("Valeur totale = liquidités + valeur de marché de vos positions.") }}</li>
+    <li>{{ _("Performance (%) = (valeur totale − capital de départ) ÷ capital de départ.") }}</li>
+    <li>{{ _("Un instantané de votre portefeuille est enregistré chaque heure et après chaque ordre, pour tracer vos graphiques.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-trophy"></i> {{ _("Classements") }}</h2>
+  <ul>
+    <li>{{ _("Classement quotidien : calculé chaque jour à {h} h ({tz}), il classe les joueurs par performance totale ; la colonne « Jour » donne la variation depuis le classement précédent.", h=hour, tz=tz) }}</li>
+    <li>{{ _("Classement en direct : même règle, recalculée à chaque affichage.") }}</li>
+    <li>{{ _("Semaine et mois : performance depuis le lundi ou le 1er du mois (par rapport à la dernière valorisation avant cette date).") }}</li>
+    <li>{{ _("Par marché : gain total (réalisé, latent et dividendes, frais déduits) sur un marché donné.") }}</li>
+    <li>{{ _("Saisons : chaque mois est une saison. À la fin du mois, le podium est figé au Hall of Fame ; les portefeuilles ne sont pas remis à zéro.") }}</li>
+    <li>{{ _("Badges : des récompenses affichées sur votre profil (premier ordre, diversification, dividende…).") }}</li>
+    <li>{{ _("Seuls les {n} premiers joueurs sont affichés.", n=size) }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-user-shield"></i> {{ _("Vie privée") }}</h2>
+  <ul>
+    <li>{{ _("Par défaut votre profil est privé : vous apparaissez sous le nom User#xxxx.") }}</li>
+    <li>{{ _("Si vous choisissez un pseudo et passez en profil public, vous apparaissez sous ce pseudo et votre courbe et vos performances sont visibles.") }}</li>
+    <li>{{ _("Votre adresse email n'est jamais affichée aux autres joueurs.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-key"></i> {{ _("Connexion") }}</h2>
+  <ul>
+    <li>{{ _("Pas de mot de passe : un lien de connexion à usage unique (valable 15 minutes) vous est envoyé par email ; il faut cliquer sur un bouton pour le valider.") }}</li>
+    <li>{{ _("Une fois connecté, vous pouvez enregistrer une passkey (Touch ID, Windows Hello, clé de sécurité) pour vous connecter ensuite sans email.") }}</li>
+  </ul></section>
+<section class="card"><h2><i class="fa-solid fa-clock"></i> {{ _("Ordres à l'ouverture, ligues et indices") }}</h2>
+  <ul>
+    <li>{{ _("Quand une bourse est fermée, vous pouvez mettre un ordre en file : il est exécuté à la première mise à jour des cours après l'ouverture, au cours constaté. Il expire (avec une notification) si les liquidités ou la position manquent alors.") }}</li>
+    <li>{{ _("Les ligues privées sont des classements entre amis ou collègues, accessibles uniquement par code d'invitation. Les pseudos y respectent la confidentialité de chaque profil.") }}</li>
+    <li>{{ _("Sur la page Stats, vous pouvez comparer votre performance à un indice de référence (CAC 40, S&P 500, DAX, FTSE 100, Bitcoin) ; les indices sont fournis à titre indicatif et ne sont pas négociables.") }}</li>
+  </ul></section>
+</div>
+{% endblock %}

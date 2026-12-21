@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}{{ _("Marchés") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-store"></i> {{ _("Marchés") }}</h1>
+<form class="filters" method="get">
+  <div class="search"><input type="search" id="q" name="q" value="{{ q }}" autocomplete="off" placeholder="{{ _("Rechercher (nom, symbole)") }}" aria-label="{{ _("Recherche en direct : tapez un code ou un nom (Yahoo Finance)") }}"><ul id="results" class="results" hidden></ul></div>
+  {% if mine %}<input type="hidden" name="mine" value="1">{% endif %}{% if fav %}<input type="hidden" name="fav" value="1">{% endif %}
+  {% if m %}<input type="hidden" name="m" value="{{ m }}">{% endif %}
+  <label class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
+    <select name="sort" data-autosubmit>
+      {% for k, lbl in [('', _('Défaut')), ('name', _('Actif')), ('market', _('Marché')), ('price', _('Cours')), ('change', _('24h'))] %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ lbl }}</option>{% endfor %}
+    </select>
+    <select name="dir" data-autosubmit><option value="asc" {{ 'selected' if not desc }}>{{ _("Croissant") }}</option><option value="desc" {{ 'selected' if desc }}>{{ _("Décroissant") }}</option></select>
+  </label>
+  <div class="tabs">
+    <a class="mine {{ 'active' if mine }}" href="{{ url_for('main.market', m=m, q=q, fav=1 if fav) if mine else url_for('main.market', m=m, q=q, mine=1, fav=1 if fav) }}" aria-pressed="{{ 'true' if mine else 'false' }}"><i class="fa-solid fa-wallet"></i> {{ _("Mes investissements") }} ({{ n_mine }})</a>
+    <a class="mine {{ 'active' if fav }}" href="{{ url_for('main.market', m=m, q=q, mine=1 if mine, fav=None if fav else 1) }}" aria-pressed="{{ 'true' if fav else 'false' }}"><i class="fa-solid fa-star"></i> {{ _("Favoris") }} ({{ n_fav }})</a>
+    <a class="{{ 'active' if not m }}" href="{{ url_for('main.market', q=q, mine=1 if mine, fav=1 if fav) }}">{{ _("Tous") }}</a>
+    {% for k, v in markets.items() %}<a class="{{ 'active' if m == k }}" href="{{ url_for('main.market', m=k, q=q, mine=1 if mine, fav=1 if fav) }}">{{ _(v) }}</a>{% endfor %}
+  </div>
+</form>
+<div class="card"><div class="table-wrap"><table id="market-table" data-url="{{ url_for('main.api_ticker', m=m, mine=1 if mine) }}">
+  <thead><tr><th><a class="sort{{ ' on' if sort == 'name' }}" href="{{ url_for('main.market', m=m, q=q, mine=1 if mine, sort='name', dir='desc' if sort == 'name' and not desc else 'asc') }}">{{ _("Actif") }}{% if sort == 'name' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th><a class="sort{{ ' on' if sort == 'market' }}" href="{{ url_for('main.market', m=m, q=q, mine=1 if mine, sort='market', dir='desc' if sort == 'market' and not desc else 'asc') }}">{{ _("Marché") }}{% if sort == 'market' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'price' }}" href="{{ url_for('main.market', m=m, q=q, mine=1 if mine, sort='price', dir='desc' if sort == 'price' and not desc else 'asc') }}">{{ _("Cours") }}{% if sort == 'price' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'change' }}" href="{{ url_for('main.market', m=m, q=q, mine=1 if mine, sort='change', dir='desc' if sort == 'change' and not desc else 'asc') }}">{{ _("24h") }}{% if sort == 'change' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th></tr></thead>
+  <tbody>
+  {% for a in assets %}
+    <tr><td>{{ logo(a.symbol) }}<a href="{{ url_for('main.asset', symbol=a.symbol) }}"><b>{{ a.symbol }}</b></a> <span class="muted">{{ a.name }}</span>{% if a.id in favs %} <i class="fa-solid fa-star gold" title="{{ _('Favori') }}"></i>{% endif %}{% if a.stale %} <i class="fa-solid fa-triangle-exclamation down" title="{{ _('Cours périmé') }}"></i>{% endif %}</td>
+      <td><span class="chip">{{ _(markets[a.market]) }}</span>{% if a.open is not none %} <span class="chip {{ 'up' if a.open else 'down' }}">{{ _("Ouvert") if a.open else _("Fermé") }}</span>{% endif %}</td>
+      <td class="r" data-price="{{ a.symbol }}">{{ a.last_price_eur|eur }}</td>
+      <td class="r {{ 'up' if a.change is not none and a.change >= 0 else 'down' }}" data-change="{{ a.symbol }}">{{ a.change|pct }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted center">{% if fav and not q and not m %}{{ _("Aucun favori : ouvrez un actif et cliquez sur l'étoile.") }}{% elif mine and not q and not m %}{{ _("Vous n'avez aucun investissement pour l'instant.") }}{% else %}{{ _("Aucun résultat.") }}{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/search.js') }}"></script>{% endblock %}

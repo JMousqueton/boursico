@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}{{ _("Admin") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-gauge-high"></i> {{ _("Administration") }}</h1>
+{% include "admin/_nav.html" %}
+<section class="grid cols4">
+  <div class="card stat"><span class="label">{{ _("Joueurs") }}</span><b>{{ stats.users }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Connectés 24h") }}</span><b>{{ stats.active_24h }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Ordres 24h") }}</span><b>{{ stats.trades_24h }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Volume 24h") }}</span><b>{{ stats.volume_24h|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Actifs actifs") }}</span><b>{{ stats.assets }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Cours périmés") }}</span><b class="{{ 'down' if stats.stale }}">{{ stats.stale }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Échecs de connexion 24h") }}</span><b class="{{ 'down' if stats.failed_logins }}">{{ stats.failed_logins }}</b></div>
+  <div class="card stat"><span class="label">Base ({{ provider }})</span><b>{{ stats.db_mb }} Mo</b></div>
+</section>
+<section class="grid cols2">
+  <div class="card"><h2><i class="fa-solid fa-users"></i> {{ _("Joueurs (30 jours)") }}</h2>
+    <div class="chart"><canvas id="adm-users" data-url="{{ url_for('admin.api_metrics') }}"></canvas></div></div>
+  <div class="card"><h2><i class="fa-solid fa-right-left"></i> {{ _("Activité (30 jours)") }}</h2>
+    <div class="chart"><canvas id="adm-orders" data-url="{{ url_for('admin.api_metrics') }}"></canvas></div></div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{{ _("Tâches planifiées") }}</h2>
+    <div class="row">
+      <form method="post" action="{{ url_for('admin.run_job', name='update') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost"><i class="fa-solid fa-rotate"></i> {{ _("Mettre à jour les cours") }}</button></form>
+      <form method="post" action="{{ url_for('admin.run_job', name='backup') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost"><i class="fa-solid fa-floppy-disk"></i> {{ _("Sauvegarder maintenant") }}</button></form>
+      <form method="post" action="{{ url_for('admin.run_job', name='ranking') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost"><i class="fa-solid fa-ranking-star"></i> {{ _("Calculer le classement") }}</button></form>
+    </div></div>
+  <div class="table-wrap"><table><thead><tr><th>{{ _("Début") }}</th><th>{{ _("Tâche") }}</th><th>{{ _("Statut") }}</th><th>{{ _("Message") }}</th></tr></thead><tbody>
+  {% for j in jobs %}<tr><td>{{ j.started_at|dt }}</td><td>{{ j.name }}</td><td><span class="chip {{ 'up' if j.status == 'ok' else 'down' }}">{{ j.status }}</span></td><td class="muted">{{ j.message }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted center">{{ _("Aucune exécution.") }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card"><h2><i class="fa-solid fa-floppy-disk"></i> {{ _("Sauvegardes") }}</h2>
+  <div class="table-wrap"><table><thead><tr><th>{{ _("Fichier") }}</th><th>{{ _("Date") }}</th><th class="r">{{ _("Taille") }}</th></tr></thead><tbody>
+  {% for b in backups %}<tr><td>{{ b.name }}</td><td>{{ b.ts|dt }}</td><td class="r">{{ (b.size / 1024)|num(0) }} Ko</td></tr>
+  {% else %}<tr><td colspan="3" class="muted center {{ 'down' }}">{{ _("Aucune sauvegarde pour l'instant.") }}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="muted small">{{ _("Une sauvegarde automatique est faite chaque nuit ; les plus anciennes sont supprimées après rotation.") }}</p>
+</section>
+<section class="card"><h2>{{ _("Journal d'audit") }}</h2>
+  <div class="table-wrap"><table><thead><tr><th>{{ _("Date") }}</th><th>{{ _("Action") }}</th><th>{{ _("Utilisateur") }}</th><th>{{ _("IP") }}</th><th>{{ _("Détail") }}</th></tr></thead><tbody>
+  {% for l in logs %}<tr><td>{{ l.ts|dt }}</td><td>{{ l.action }}</td><td>{{ l.email or '—' }}</td><td>{{ l.ip or '' }}</td><td class="muted">{{ l.detail or '' }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

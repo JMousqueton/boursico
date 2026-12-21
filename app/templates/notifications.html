@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ _("Notifications") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-bell"></i> {{ _("Notifications") }}</h1>
+<form method="get" class="filters"><label class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
+  <select name="sort" data-autosubmit>{% for k, lbl in [('date', _('Date')), ('unread', _('Non lues d\'abord')), ('text', _('Message'))] %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ lbl }}</option>{% endfor %}</select>
+  <select name="dir" data-autosubmit><option value="asc" {{ 'selected' if not desc }}>{{ _("Croissant") }}</option><option value="desc" {{ 'selected' if desc }}>{{ _("Décroissant") }}</option></select></label></form>
+<div class="card">
+  <ul class="plain notifs">
+  {% for n in items %}<li class="{{ 'unread' if n.unread }}"><span>{% if n.url %}<a href="{{ n.url }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</span><span class="muted small">{{ n.ts|dt }}</span></li>
+  {% else %}<li class="muted">{{ _("Aucune notification.") }}</li>{% endfor %}
+  </ul>
+  <p class="muted small">{{ _("Vous êtes aussi prévenu par email (désactivable dans votre profil).") }}</p>
+</div>
+{% endblock %}

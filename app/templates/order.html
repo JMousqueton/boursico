@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}{{ _("Ordre") }} #{{ o.id }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-receipt"></i> {{ _("Ordre") }} #{{ o.id }}
+  <span class="chip {{ 'up' if o.side == 'buy' else 'down' }}">{{ _('Achat') if o.side == 'buy' else _('Vente') }}</span></h1>
+<p class="muted"><a href="{{ url_for('main.history') }}"><i class="fa-solid fa-arrow-left"></i> {{ _("Historique des ordres") }}</a>
+  {% if prev_id %} · <a href="{{ url_for('main.order_detail', tid=prev_id) }}">‹ #{{ prev_id }}</a>{% endif %}{% if next_id %} · <a href="{{ url_for('main.order_detail', tid=next_id) }}">#{{ next_id }} ›</a>{% endif %}</p>
+<section class="grid cols4">
+  <div class="card stat"><span class="label">{{ _("Actif") }}</span><b>{{ logo(o.symbol) }}<a href="{{ url_for('main.asset', symbol=o.symbol) }}">{{ o.symbol }}</a></b><span class="muted small">{{ o.name }}</span></div>
+  <div class="card stat"><span class="label">{{ _("Prix d'exécution") }}</span><b>{{ o.price_eur|eur }}</b><span class="muted small">{{ o.ts|dt }}</span></div>
+  <div class="card stat"><span class="label">{{ _("Cours actuel") }}</span><b>{{ now|eur }}</b>
+    <span class="{{ 'up' if (move >= 0) == (o.side == 'buy') else 'down' }}">{{ move|pct }}</span></div>
+  <div class="card stat"><span class="label">{{ _("Résultat du lot") if o.side == 'buy' else _("Vs conserver les titres") }}</span>
+    <b class="{{ 'up' if result >= 0 else 'down' }}">{{ result|eur }}</b>
+    <span class="muted small">{{ _("frais inclus") }}</span></div>
+</section>
+<section class="grid cols2-1">
+  <div class="card"><h2>{{ _("Évolution du cours depuis l'ordre") }}</h2>
+    <div class="chart"><canvas id="orderchart" data-url="{{ url_for('main.api_order_history', tid=o.id) }}"></canvas></div>
+    <p class="muted small">{{ _("La couleur compare le cours au prix d'exécution de l'ordre.") }}</p></div>
+  <div class="card"><h2>{{ _("Détails") }}</h2>
+    <table class="kv"><tbody>
+      <tr><th>{{ _("Quantité") }}</th><td class="r">{{ o.quantity|qty }}</td></tr>
+      <tr><th>{{ _("Montant") }}</th><td class="r">{{ (o.quantity * o.price_eur)|eur }}</td></tr>
+      <tr><th>{{ _("Frais") }}</th><td class="r">{{ o.fee_eur|eur }}</td></tr>
+      <tr><th>{{ _("Valeur actuelle de ces titres") }}</th><td class="r">{{ (o.quantity * now)|eur }}</td></tr>
+      <tr><th>{{ _("Plus haut depuis l'ordre") }}</th><td class="r">{% if hi %}{{ hi.price_eur|eur }} <span class="muted small">{{ hi.ts|dt }}</span>{% else %}—{% endif %}</td></tr>
+      <tr><th>{{ _("Plus bas depuis l'ordre") }}</th><td class="r">{% if lo %}{{ lo.price_eur|eur }} <span class="muted small">{{ lo.ts|dt }}</span>{% else %}—{% endif %}</td></tr>
+      <tr><th>{{ _("Écoulé") }}</th><td class="r">{{ _("{d} j {h} h", d=elapsed // 86400, h=(elapsed % 86400) // 3600) }}</td></tr>
+      <tr><th>{{ _("Position actuelle") }}</th><td class="r">{{ held|qty }}</td></tr>
+    </tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

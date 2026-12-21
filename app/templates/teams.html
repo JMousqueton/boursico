@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}{{ _("Équipes") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-users"></i> {{ _("Classement des équipes") }}</h1>
+<p class="muted">{{ _("Le score d'une équipe est la performance moyenne de ses membres : la taille de l'équipe ne donne aucun avantage.") }}</p>
+<div class="tabs">{% for k, lbl in [('overall', _('En direct')), ('week', _('Semaine')), ('month', _('Mois'))] %}
+  <a class="{{ 'active' if period == k }}" href="{{ url_for('teams.index', period=k) }}">{{ lbl }}</a>{% endfor %}
+  <a href="{{ url_for('main.leaderboard') }}"><i class="fa-solid fa-trophy"></i> {{ _("Joueurs") }}</a></div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>{{ _("#") }}</th><th>{{ _("Équipe") }}</th><th class="r">{{ _("Membres") }}</th><th>{{ _("Meilleur joueur") }}</th><th class="r">{{ _("Valeur") }}</th><th class="r">{{ _("Perf. moyenne") }}</th></tr></thead><tbody>
+  {% for r in rows %}<tr class="{{ 'me' if mine and mine.id == r.team.id }}">
+    <td>{% if r.rank == 1 %}<i class="fa-solid fa-crown gold"></i>{% elif r.rank == 2 %}<i class="fa-solid fa-medal silver"></i>{% elif r.rank == 3 %}<i class="fa-solid fa-medal bronze"></i>{% else %}{{ r.rank }}{% endif %}</td>
+    <td><a href="{{ url_for('teams.show', tid=r.team.id) }}"><b>{{ r.team.name }}</b></a></td>
+    <td class="r">{{ r.n }}</td><td class="muted">{{ r.best.name }} ({{ r.best.pnl_pct|pct }})</td>
+    <td class="r">{{ r.total|eur }}</td><td class="r {{ 'up' if r.pnl_pct >= 0 else 'down' }}">{{ r.pnl_pct|pct }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted center">{{ _("Aucune équipe pour l'instant.") }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% if g.user %}
+{% if mine %}<p>{{ _("Votre équipe") }} : <a href="{{ url_for('teams.show', tid=mine.id) }}"><b>{{ mine.name }}</b></a></p>
+{% else %}<section class="grid cols2">
+  <div class="card"><h2><i class="fa-solid fa-plus"></i> {{ _("Créer une équipe") }}</h2>
+    <form method="post" action="{{ url_for('teams.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="tname">{{ _("Nom de l'équipe") }}</label><input id="tname" name="name" required minlength="3" maxlength="30" autocomplete="off">
+      <button class="btn small">{{ _("Créer") }}</button></form></div>
+  <div class="card"><h2><i class="fa-solid fa-key"></i> {{ _("Rejoindre avec un code") }}</h2>
+    <form method="post" action="{{ url_for('teams.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="tcode">{{ _("Code d'invitation") }}</label><input id="tcode" name="code" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="ABCD2345">
+      <button class="btn small">{{ _("Rejoindre") }}</button></form></div>
+</section>{% endif %}
+{% else %}<p class="muted"><a href="{{ url_for('auth.login') }}">{{ _("Connectez-vous") }}</a> {{ _("pour créer ou rejoindre une équipe.") }}</p>{% endif %}
+{% endblock %}

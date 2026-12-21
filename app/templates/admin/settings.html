@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}{{ _("Paramètres") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-sliders"></i> {{ _("Paramètres") }}</h1>
+{% include "admin/_nav.html" %}
+<div class="card narrow-l">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="sc">{{ _("Capital de départ (€) — nouveaux joueurs") }}</label>
+  <input id="sc" name="starting_cash" type="number" step="0.01" min="100" value="{{ s.starting_cash }}" required>
+  <label for="fp">{{ _("Frais de courtage (%)") }}</label>
+  <input id="fp" name="fee_pct" type="number" step="0.01" min="0" max="10" value="{{ s.fee_pct }}" required>
+  <label for="sp">{{ _("Écart achat/vente total (%)") }}</label>
+  <input id="sp" name="spread_pct" type="number" step="0.01" min="0" max="5" value="{{ s.spread_pct }}" required>
+  <label for="fx">{{ _("Frais de change (%) — actions cotées hors euro") }}</label>
+  <input id="fx" name="fx_fee_pct" type="number" step="0.01" min="0" max="5" value="{{ s.fx_fee_pct }}" required>
+  <label for="rh">{{ _("Heure du classement quotidien (0-23)") }}</label>
+  <input id="rh" name="ranking_hour" type="number" min="0" max="23" value="{{ s.ranking_hour }}" required>
+  <label for="ls">{{ _("Taille du classement") }}</label>
+  <input id="ls" name="leaderboard_size" type="number" min="5" max="500" value="{{ s.leaderboard_size }}" required>
+  <label for="sh">{{ _("Cours périmé après (heures)") }}</label>
+  <input id="sh" name="stale_hours" type="number" step="0.5" min="1" max="72" value="{{ s.stale_hours }}" required>
+  <label class="check"><input type="checkbox" name="enforce_market_hours" {{ 'checked' if s.enforce_market_hours == '1' }}> {{ _("Ordres sur actions uniquement quand la bourse est ouverte") }}</label>
+  <label class="check"><input type="checkbox" name="signup_open" {{ 'checked' if s.signup_open == '1' }}> {{ _("Inscriptions ouvertes") }}</label>
+  <button class="btn">{{ _("Enregistrer") }}</button>
+</form></div>
+{% endblock %}

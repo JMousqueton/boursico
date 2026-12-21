@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-user"></i> {{ name }}</h1>
+<section class="grid cols4">
+  <div class="card stat"><span class="label">{{ _("Valeur totale") }}</span><b>{{ s.total|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Performance") }}</span><b class="{{ 'up' if s.pnl_pct >= 0 else 'down' }}">{{ s.pnl_pct|pct }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Positions") }}</span><b>{{ s.positions|length }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Ordres passés") }}</span><b>{{ n_tx }}</b></div>
+</section>
+<section class="grid cols2-1">
+  <div class="card"><h2>{{ _("Évolution") }}</h2><div class="chart"><canvas id="equity" data-url="{{ url_for('main.api_player_history', handle=u.handle) }}"></canvas></div></div>
+  <div class="card"><h2>{{ _("Répartition") }}</h2><div class="chart"><canvas id="palloc" data-alloc='{{ alloc|tojson }}'></canvas></div></div>
+</section>
+<section class="grid cols2">
+  <div class="card"><h2><i class="fa-solid fa-arrow-trend-up up"></i> {{ _("Meilleures positions") }}</h2>
+    <ul class="plain">{% for p in best %}<li><span>{{ logo(p.symbol) }}<b>{{ p.symbol }}</b> <span class="muted">{{ p.name }}</span></span><span class="{{ 'up' if p.pnl_pct >= 0 else 'down' }}">{{ p.pnl_pct|pct }}</span></li>{% else %}<li class="muted">{{ _("Aucune position.") }}</li>{% endfor %}</ul>
+    {% if worst %}<h2><i class="fa-solid fa-arrow-trend-down down"></i> {{ _("Pires positions") }}</h2>
+    <ul class="plain">{% for p in worst %}<li><span>{{ logo(p.symbol) }}<b>{{ p.symbol }}</b> <span class="muted">{{ p.name }}</span></span><span class="down">{{ p.pnl_pct|pct }}</span></li>{% endfor %}</ul>{% endif %}</div>
+  <div class="card"><h2><i class="fa-solid fa-medal"></i> {{ _("Badges") }} ({{ badges|length }}/{{ n_badges }})</h2>
+    <div class="badges">{% for k, icon, name, desc in badges %}<span class="bdg" title="{{ _(desc) }}"><i class="fa-solid fa-{{ icon }}"></i> {{ _(name) }}</span>{% else %}<span class="muted">{{ _("Aucun badge pour l'instant.") }}</span>{% endfor %}</div></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

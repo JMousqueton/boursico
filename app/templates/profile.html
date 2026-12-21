@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}{{ _("Profil") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-user-gear"></i> {{ _("Mon profil") }}</h1>
+<section class="grid cols2">
+<div class="card">
+  <h2>{{ _("Visibilité") }}</h2>
+  <p class="muted">{{ _("Affiché publiquement :") }} <b>{{ pub_name(g.user) }}</b></p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="dn">{{ _("Pseudo public") }}</label>
+    <input id="dn" name="display_name" maxlength="20" value="{{ g.user.display_name or '' }}" placeholder="{{ _("ex. WolfOfParis") }}">
+    <label class="check"><input type="checkbox" name="is_public" {{ 'checked' if g.user.is_public }}> {{ _("Profil public (sinon vous apparaissez comme User#{h})", h=g.user.handle) }}</label>
+    <label class="check"><input type="checkbox" name="notify_email" {{ 'checked' if g.user.notify_email }}> {{ _("Me prévenir par email (ordres automatiques, alertes, dividendes)") }}</label>
+    <button class="btn">{{ _("Enregistrer") }}</button>
+  </form>
+  <p class="muted small">{{ _("Votre email n'est jamais affiché.") }}</p>
+</div>
+<div class="card">
+  <h2><i class="fa-solid fa-fingerprint"></i> {{ _("Passkeys") }}</h2>
+  <ul class="plain">
+  {% for c in creds %}<li><span><b>{{ c.name }}</b> <span class="muted small">{{ _("ajoutée") }} {{ c.created_at|dt }}</span></span>
+    <form method="post" action="{{ url_for('auth.pk_delete', cid=c.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link down" title="{{ _("Supprimer") }}"><i class="fa-solid fa-trash"></i></button></form></li>
+  {% else %}<li class="muted">{{ _("Aucune passkey.") }}</li>{% endfor %}
+  </ul>
+  <input id="pk-name" placeholder="{{ _("Nom (ex. MacBook)") }}" maxlength="40">
+  <button class="btn ghost" id="pk-add" hidden><i class="fa-solid fa-plus"></i> {{ _("Ajouter une passkey") }}</button>
+  <p class="flash error" id="pk-error" hidden></p>
+  <p class="muted small">{{ _("Connectez-vous ensuite sans email, avec Touch ID, Windows Hello ou une clé de sécurité.") }}</p>
+</div>
+</section>
+<section class="card"><h2><i class="fa-solid fa-medal"></i> {{ _("Mes badges") }} ({{ badges|length }}/{{ n_badges }})</h2>
+  {% set mine = badges|map(attribute=0)|list %}
+  <div class="badges">{% for k, icon, name, desc in all_badges %}<span class="bdg {{ '' if k in mine else 'off' }}" title="{{ _(desc) }}"><i class="fa-solid fa-{{ icon }}"></i> {{ _(name) }}</span>{% endfor %}</div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/passkeys.js') }}"></script>{% endblock %}

@@ -1,0 +1,15 @@
+services:
+  finsim:
+    build: .
+    restart: unless-stopped
+    env_file: .env            # BASE_URL (https://...), SECRET_KEY, ADMIN_EMAILS, SMTP_*, TRUSTED_PROXIES=1 ...
+    environment:
+      DATABASE: /data/finsim.db
+      BACKUP_DIR: /data/backups
+      LOCALMODE: "no"
+    volumes:
+      - finsim-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"  # à placer derrière un proxy HTTPS (voir README)
+volumes:
+  finsim-data:

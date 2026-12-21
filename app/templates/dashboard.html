@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block title %}{{ _("Portefeuille") }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-wallet"></i> {{ _("Mon portefeuille") }}</h1>
+<section class="grid cols4" id="stats" data-url="{{ url_for('main.api_portfolio') }}">
+  <div class="card stat"><span class="label">{{ _("Valeur totale") }}</span><b id="st-total">{{ s.total|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Gain / perte") }}</span><b id="st-pnl" class="{{ 'up' if s.pnl >= 0 else 'down' }}">{{ s.pnl|eur }} <small>({{ s.pnl_pct|pct }})</small></b></div>
+  <div class="card stat"><span class="label">{{ _("Liquidités") }}</span><b id="st-cash">{{ s.cash|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Rang") }}</span><b>{{ '#%s'|format(rank) if rank else '—' }}</b></div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>{{ _("Positions") }}</h2><span class="muted small">Cours mis à jour : {{ last_update|dt }}</span>
+    <form method="get" class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
+      <select name="sort" data-autosubmit>{% for k, lbl in [('', _('Défaut')), ('name', _('Actif')), ('value', _('Valeur')), ('pnl', _('+/- latent')), ('pnl_pct', _('+/- latent (%)')), ('weight', _('Poids')), ('qty', _('Qté'))] %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ lbl }}</option>{% endfor %}</select>
+      <select name="dir" data-autosubmit><option value="asc" {{ 'selected' if not desc }}>{{ _("Croissant") }}</option><option value="desc" {{ 'selected' if desc or not sort }}>{{ _("Décroissant") }}</option></select></form></div>
+  <div class="table-wrap nox"><table class="big fit">
+    <thead><tr><th><a class="sort{{ ' on' if sort == 'name' }}" href="{{ url_for('main.dashboard', sort='name', dir='asc' if sort == 'name' and desc else 'desc') }}">{{ _("Actif") }}{% if sort == 'name' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'qty' }}" href="{{ url_for('main.dashboard', sort='qty', dir='asc' if sort == 'qty' and desc else 'desc') }}">{{ _("Qté") }}{% if sort == 'qty' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r hide-md"><a class="sort{{ ' on' if sort == 'avg' }}" href="{{ url_for('main.dashboard', sort='avg', dir='asc' if sort == 'avg' and desc else 'desc') }}">{{ _("Prix moyen") }}{% if sort == 'avg' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'price' }}" href="{{ url_for('main.dashboard', sort='price', dir='asc' if sort == 'price' and desc else 'desc') }}">{{ _("Cours") }}{% if sort == 'price' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'value' }}" href="{{ url_for('main.dashboard', sort='value', dir='asc' if sort == 'value' and desc else 'desc') }}">{{ _("Valeur") }}{% if sort == 'value' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'pnl' }}" href="{{ url_for('main.dashboard', sort='pnl', dir='asc' if sort == 'pnl' and desc else 'desc') }}">{{ _("+/- latent") }}{% if sort == 'pnl' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r hide-md"><a class="sort{{ ' on' if sort == 'weight' }}" href="{{ url_for('main.dashboard', sort='weight', dir='asc' if sort == 'weight' and desc else 'desc') }}">{{ _("Poids") }}{% if sort == 'weight' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th>{{ _("Vente auto") }}</th></tr></thead>
+    <tbody>
+    {% for p in s.positions %}
+      <tr><td data-label="{{ _("Actif") }}">{{ logo(p.symbol) }}<a href="{{ url_for('main.asset', symbol=p.symbol) }}"><b>{{ p.symbol }}</b></a> <span class="muted">{{ p.name }}</span>{% if p.open is not none %} <span class="chip {{ 'up' if p.open else 'down' }}"{% if p.open_tip %} title="{{ p.open_tip }}"{% endif %}>{{ _("Ouvert") if p.open else _("Fermé") }}</span>{% endif %}</td>
+        <td class="r" data-label="{{ _("Qté") }}">{{ p.quantity|qty }}</td><td class="r hide-md" data-label="{{ _("Prix moyen") }}">{{ p.avg_cost_eur|eur }}</td><td class="r" data-label="{{ _("Cours") }}">{{ p.price|eur }}{% if p.stale %} <i class="fa-solid fa-triangle-exclamation down" title="{{ _('Cours périmé') }}"></i>{% endif %}</td>
+        <td class="r" data-label="{{ _("Valeur") }}">{{ p.value|eur }}</td><td class="r {{ 'up' if p.pnl >= 0 else 'down' }}" data-label="{{ _("+/- latent") }}">{{ p.pnl|eur }} ({{ p.pnl_pct|pct }})</td><td class="r hide-md" data-label="{{ _("Poids") }}">{{ p.weight|num(1) }} %</td>
+        <td class="autocell" data-label="{{ _("Vente auto") }}">
+          {% for kind, label, icon, mult, cmp in [('take_profit', 'Vente auto', 'bullseye', 1.1, '≥'), ('stop_loss', 'Stop-loss', 'shield-halved', 0.9, '≤')] %}
+          <details class="auto"><summary class="btn small ghost"><i class="fa-solid fa-{{ icon }}"></i> {{ _(label) }}{% set n = pending.get((p.asset_id, kind), 0) %}{% if n %} ({{ n }}){% endif %}</summary>
+            <form method="post" action="{{ url_for('main.conditional_create') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="asset_id" value="{{ p.asset_id }}"><input type="hidden" name="kind" value="{{ kind }}">
+              <label>{{ _("Si le cours dépasse (€)") if kind == 'take_profit' else _("Si le cours tombe à (€)") }}</label>
+              <input name="trigger" inputmode="decimal" required value="{{ '%.2f'|format(p.price * mult) }}">
+              <label>{{ _("Vendre (% de la position)") }}</label>
+              <input name="percent" type="number" min="1" max="100" step="1" value="100" required>
+              <button class="btn small">{{ _("Programmer") }}</button>
+            </form></details>
+          {% endfor %}</td></tr>
+    {% else %}<tr><td colspan="8" class="muted center nolabel">{{ _("Aucune position.") }} <a href="{{ url_for('main.market') }}">{{ _("Explorer les marchés") }}</a></td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% if orders %}
+<section class="card">
+  <h2><i class="fa-solid fa-bullseye"></i> {{ _("Ordres automatiques") }}</h2>
+  <div class="table-wrap nox"><table class="big fit">
+    <thead><tr><th>{{ _("Actif") }}</th><th>{{ _("Type") }}</th><th class="r">{{ _("Seuil") }}</th><th class="r">{{ _("Cours") }}</th><th class="r">{{ _("% / qté") }}</th><th>{{ _("Statut") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}<tr class="{{ 'off' if o.status in ('cancelled', 'expired') }}">
+      <td>{{ logo(o.symbol) }}<a href="{{ url_for('main.asset', symbol=o.symbol) }}"><b>{{ o.symbol }}</b></a> <span class="muted">{{ o.name }}</span></td>
+      <td><span class="chip {{ 'down' if o.kind in ('stop_loss', 'queued_sell') else 'up' }}">{{ _("Achat limite") if o.kind == 'limit_buy' else (_("Achat à l'ouverture") if o.kind == 'queued_buy' else (_("Vente à l'ouverture") if o.kind == 'queued_sell' else (_("Gain") if o.kind == 'take_profit' else _("Stop-loss")))) }}</span></td>
+      <td class="r">{% if o.kind in ('queued_buy', 'queued_sell') %}—{% else %}{{ '≥' if o.kind == 'take_profit' else '≤' }} {{ o.trigger_price_eur|eur }}{% endif %}</td><td class="r">{{ o.last_price_eur|eur }}</td><td class="r">{% if o.kind in ('limit_buy', 'queued_buy', 'queued_sell') %}{{ o.quantity|qty }}{% else %}{{ o.percent }} %{% endif %}</td>
+      <td>{% if o.status == 'pending' %}<span class="chip">{{ _("En attente") }}</span>
+          {% elif o.status == 'executed' %}<span class="chip up">{{ _("Exécuté") }}</span> <span class="muted small">{{ o.done_qty|qty }} @ {{ o.done_price_eur|eur }} · {{ o.done_at|dt }}</span>
+          {% elif o.status == 'expired' %}<span class="chip down">{{ _("Expiré") }}</span>
+          {% else %}<span class="chip">{{ _("Annulé") }}</span>{% endif %}</td>
+      <td>{% if o.status == 'pending' %}<form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form>{% else %}<form method="post" action="{{ url_for('main.conditional_delete', oid=o.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link muted" title="{{ _('Supprimer') }}"><i class="fa-solid fa-trash-can"></i></button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  <p class="muted small">{{ _("Les seuils sont vérifiés à chaque mise à jour des cours (toutes les heures) ; la vente a lieu au cours constaté, frais inclus.") }}</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ _("Joueurs") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-users"></i> {{ _("Joueurs") }}</h1>
+{% include "admin/_nav.html" %}
+<form method="get" class="filters"><label class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
+  <select name="sort" data-autosubmit>{% for k, lbl in [('created', _('Inscription')), ('email', _('Email')), ('profile', _('Profil')), ('total', _('Valeur')), ('pnl', _('Perf.')), ('passkeys', _('Passkeys')), ('login', _('Dernière connexion')), ('status', _('Statut'))] %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ lbl }}</option>{% endfor %}</select>
+  <select name="dir" data-autosubmit><option value="asc" {{ 'selected' if not desc }}>{{ _("Croissant") }}</option><option value="desc" {{ 'selected' if desc }}>{{ _("Décroissant") }}</option></select></label></form>
+<div class="card"><div class="table-wrap"><table>
+<thead><tr><th><a class="sort{{ ' on' if sort == 'email' }}" href="{{ url_for('admin.users', sort='email', dir='asc' if sort == 'email' and desc else 'desc') }}">{{ _("Email") }}{% if sort == 'email' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th><a class="sort{{ ' on' if sort == 'profile' }}" href="{{ url_for('admin.users', sort='profile', dir='asc' if sort == 'profile' and desc else 'desc') }}">{{ _("Profil") }}{% if sort == 'profile' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'total' }}" href="{{ url_for('admin.users', sort='total', dir='asc' if sort == 'total' and desc else 'desc') }}">{{ _("Valeur") }}{% if sort == 'total' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th class="r"><a class="sort{{ ' on' if sort == 'pnl' }}" href="{{ url_for('admin.users', sort='pnl', dir='asc' if sort == 'pnl' and desc else 'desc') }}">{{ _("Perf.") }}{% if sort == 'pnl' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th><a class="sort{{ ' on' if sort == 'passkeys' }}" href="{{ url_for('admin.users', sort='passkeys', dir='asc' if sort == 'passkeys' and desc else 'desc') }}">{{ _("Passkeys") }}{% if sort == 'passkeys' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th><a class="sort{{ ' on' if sort == 'login' }}" href="{{ url_for('admin.users', sort='login', dir='asc' if sort == 'login' and desc else 'desc') }}">{{ _("Dernière connexion") }}{% if sort == 'login' %} <i class="fa-solid fa-caret-{{ 'down' if desc else 'up' }}"></i>{% endif %}</a></th><th></th></tr></thead><tbody>
+{% for r in rows %}{% set u = r.u %}<tr class="{{ 'off' if not u.is_active }}">
+<td>{{ u.email }} {% if r.admin %}<span class="chip">{{ _("admin") }}</span>{% endif %}</td>
+<td>{{ pub_name(u) }} <span class="chip">{{ _('public') if u.is_public else _('privé') }}</span></td>
+<td class="r">{{ r.total|eur }}</td><td class="r {{ 'up' if r.pnl_pct >= 0 else 'down' }}">{{ r.pnl_pct|pct }}</td><td>{{ r.passkeys }}</td><td>{{ u.last_login|dt }}</td>
+<td class="actions">
+{% for act, ic, tip in [('toggle','ban','Activer/Désactiver'),('reset','rotate-left','Réinitialiser'),('delete','trash','Supprimer')] %}
+<form method="post" action="{{ url_for('admin.user_action', uid=u.id, action=act) }}" class="inline" data-confirm="{{ _(tip) }} {{ u.email }} ?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link" title="{{ _(tip) }}"><i class="fa-solid fa-{{ ic }}"></i></button></form>{% endfor %}
+</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ lg.name }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-people-group"></i> {{ lg.name }}</h1>
+<p class="muted"><a href="{{ url_for('leagues.index') }}"><i class="fa-solid fa-arrow-left"></i> {{ _("Mes ligues") }}</a> · {{ _("{n} membre(s)", n=n) }} ·
+  {{ _("Code d'invitation") }} : <code class="code">{{ lg.code }}</code></p>
+<div class="tabs">{% for k, lbl in [('overall', _('En direct')), ('week', _('Semaine')), ('month', _('Mois'))] %}
+  <a class="{{ 'active' if period == k }}" href="{{ url_for('leagues.show', lid=lg.id, period=k) }}">{{ lbl }}</a>{% endfor %}</div>
+<div class="card">{% include "_board.html" %}</div>
+<div class="row">
+  {% if is_owner %}<form method="post" action="{{ url_for('leagues.delete', lid=lg.id) }}" data-confirm="{{ _('Supprimer cette ligue ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small down-bg"><i class="fa-solid fa-trash-can"></i> {{ _("Supprimer la ligue") }}</button></form>
+  {% else %}<form method="post" action="{{ url_for('leagues.leave', lid=lg.id) }}" data-confirm="{{ _('Quitter cette ligue ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost"><i class="fa-solid fa-right-from-bracket"></i> {{ _("Quitter la ligue") }}</button></form>{% endif %}
+</div>
+{% if is_owner %}<div class="card"><h2>{{ _("Gérer les membres") }}</h2><ul class="plain">
+  {% for r in rows if r.user['id'] != g.user.id %}<li><span>{{ r.name }}</span>
+    <form method="post" action="{{ url_for('leagues.kick', lid=lg.id, uid=r.user['id']) }}" class="inline" data-confirm="{{ _('Retirer ce joueur ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link down" title="{{ _('Retirer') }}"><i class="fa-solid fa-user-minus"></i></button></form></li>
+  {% else %}<li class="muted">{{ _("Aucun autre membre pour l'instant.") }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

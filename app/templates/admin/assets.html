@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ _("Actifs") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-list"></i> {{ _("Actifs") }}</h1>
+{% include "admin/_nav.html" %}
+<div class="card"><h2>{{ _("Ajouter un actif") }}</h2>
+<form method="post" class="row wrap">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add">
+  <input name="symbol" placeholder="{{ _("Symbole Yahoo (ex. XMR-USD, ORA.PA)") }}" required maxlength="20">
+  <input name="name" placeholder="{{ _("Nom") }}" required maxlength="60">
+  <select name="market">{% for k, v in markets.items() %}<option value="{{ k }}">{{ _(v) }}</option>{% endfor %}</select>
+  <input name="currency" placeholder="{{ _("Devise (EUR, USD, GBX)") }}" required maxlength="4" size="6">
+  <button class="btn">{{ _("Ajouter") }}</button>
+</form></div>
+<div class="card"><div class="table-wrap"><table>
+<thead><tr><th>{{ _("Symbole") }}</th><th>{{ _("Nom") }}</th><th>{{ _("Marché") }}</th><th class="r">{{ _("Cours") }}</th><th>{{ _("MàJ") }}</th><th></th></tr></thead><tbody>
+{% for a in rows %}<tr class="{{ 'off' if not a.enabled }}"><td><b>{{ a.symbol }}</b></td><td>{{ a.name }}</td><td>{{ _(markets[a.market]) }}</td><td class="r">{{ a.last_price_eur|eur }}</td><td>{{ a.last_update|dt }}</td>
+<td><form method="post" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ a.id }}"><button class="link" title="{{ _("Activer/Désactiver") }}"><i class="fa-solid fa-{{ 'eye' if a.enabled else 'eye-slash' }}"></i></button></form></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

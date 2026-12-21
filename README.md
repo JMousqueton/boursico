@@ -1,0 +1,83 @@
+# FinSim — simulation de bourse & crypto
+
+Jeu multijoueur (Flask + SQLite) : chaque joueur démarre avec un capital virtuel et investit dans des actions
+françaises, américaines, allemandes, britanniques et des cryptos (BTC, XMR, ETH, SOL, LTC).
+
+* Cours mis à jour **toutes les heures** (prix, valorisation des portefeuilles, snapshots pour les graphiques)
+* **Classement quotidien** (heure réglable dans l'admin) + classement en direct
+* Profil **public** (pseudo) ou **privé** (affiché `User#xxxx`)
+* Connexion par **magic link** (page intermédiaire avec bouton → les scanners de liens ne consomment pas le jeton), puis **passkeys** (WebAuthn)
+* Admins = emails listés dans `ADMIN_EMAILS` du `.env` : paramètres, joueurs, actifs, supervision (tâches, audit, cours périmés)
+
+## Démarrage
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env        # puis éditer ADMIN_EMAILS, BASE_URL, SMTP_*
+.venv/bin/python run.py     # http://localhost:5000
+```
+
+`LOCALMODE=yes` (défaut `no`) : désactive la vérification TLS pour les cours (proxy Zscaler) et écrit les magic links dans `./tmp/magic_links.log` au lieu d'envoyer un email. Dev uniquement.
+
+Sans `SMTP_SERVER`, le lien de connexion est affiché dans la console. `MARKET_PROVIDER=mock` permet de jouer sans réseau.
+
+Production : `gunicorn -w 1 --threads 4 -b 127.0.0.1:8000 run:app` derrière un reverse proxy HTTPS
+(`BASE_URL=https://...`, `TRUSTED_PROXIES=1`). **Un seul worker** : le planificateur horaire et la limitation de débit sont en mémoire.
+Le `RP_ID` des passkeys est le domaine de `BASE_URL` : ne le changez pas après coup, sinon les passkeys existantes deviennent inutilisables.
+
+## Sauvegarde et restauration
+
+Chaque nuit (`BACKUP_HOUR`, 3 h par défaut) la base est copiée à chaud (API `backup` de SQLite, `integrity_check` à la clé), compressée
+dans `backups/finsim-AAAAMMJJ-HHMMSS.db.gz` et les plus anciennes sont supprimées (`BACKUP_KEEP`). Bouton « Sauvegarder maintenant » dans l'admin,
+ou en ligne de commande (cron) : `.venv/bin/python -m app.backup`.
+
+Restauration : arrêter l'application, puis `gunzip -c backups/<fichier>.db.gz > instance/simfin.db` (supprimer d'abord `simfin.db-wal` et `simfin.db-shm`).
+**Copiez aussi `backups/` hors de la machine** : une sauvegarde sur le même disque ne protège pas d'une panne du disque.
+
+## Sécurité
+
+CSRF sur tous les POST · CSP stricte (aucun script/style inline, tout est servi en local) · cookies HttpOnly/SameSite/Secure ·
+jetons magic link hachés (SHA-256), 15 min, usage unique · pas d'énumération d'emails · limitation de débit (IP + email) ·
+SQL paramétré · droits admin dérivés du `.env` à chaque requête (retirer un email révoque l'accès) · journal d'audit.
+
+## Règles du jeu
+
+Ordres au dernier cours connu, frais de courtage configurables, actions par quantité entière, cryptos fractionnables (8 décimales).
+Tous les montants sont convertis en EUR (devises via `EUR<DEV>=X`; LSE en pence = `GBX`). Le capital initial modifié dans l'admin
+ne s'applique qu'aux **nouveaux** joueurs ; la performance de chacun est calculée par rapport à son propre capital initial.
+
+## Limites connues
+
+* Les ordres ne tiennent pas compte des horaires d'ouverture des places boursières.
+* Cours via `yfinance` (non officiel, parfois instable, usage non commercial). Derrière un proxy d'entreprise qui intercepte TLS,
+  définir `CURL_CA_BUNDLE` vers le bundle de certificats de l'entreprise.
+
+## Fonctions de jeu avancées
+
+- **Ordres automatiques** (page d'un actif) : vente auto (take-profit), stop-loss, **achat limite**. Vérifiés à chaque mise à jour horaire des cours.
+- **Alertes de prix, favoris, notifications** (cloche dans le menu) ; emails désactivables dans le profil. En `LOCALMODE=yes` les emails vont dans `./tmp/magic_links.log`.
+- **Réalisme** (réglable en admin) : écart achat/vente (`spread_pct`, 0,10 %) et frais de change (`fx_fee_pct`, 0,25 %, actions hors euro).
+- **Dividendes** : vérifiés une fois par jour via Yahoo, versés aux détenteurs avant la date de détachement (14 derniers jours).
+- **Classements** : quotidien, semaine, mois, en direct, par marché, **Hall of Fame** (saison = mois, figée par la tâche quotidienne).
+- **Badges** (calculés à la volée), **export CSV** (`/export/{transactions,positions,history,dividends}.csv`), comparaison de courbes sur la page d'un actif, profil public enrichi.
+
+## Nouveautés : ligues, ordres à l'ouverture, indices, thèmes
+
+- **Ligues privées** (`/leagues`) : création, code d'invitation (8 caractères), classement en direct / semaine / mois, expulsion et suppression par le créateur.
+- **Ordres à l'ouverture** : quand la bourse est fermée, achat/vente mis en file, exécutés à l'ouverture (tâche à la minute 6 de chaque heure).
+- **Indices de référence** (CAC 40, S&P 500, DAX, FTSE 100, Bitcoin) : table `benchmarks`, comparaison sur la page Stats.
+- **Page d'un actif** : courbe ou chandeliers (bougies calculées sur les cours enregistrés).
+- **Thèmes** sombre / clair / auto (cookie `theme`).
+- **Supervision** : graphiques sur 30 jours (inscriptions, joueurs actifs, ordres, volume, frais) ; verrou en base (`locks`) pour qu'un seul processus exécute chaque tâche planifiée.
+
+## Équipes
+
+Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/teams`). Le classement des équipes (en direct, semaine, mois) compare la **performance moyenne** de leurs membres. Le chef peut retirer des membres ou dissoudre l'équipe.
+
+## Production (gunicorn, Docker, cookies sécurisés)
+
+- **Cookies** : `SESSION_COOKIE_SECURE` est activé automatiquement quand `LOCALMODE=no` (`COOKIE_SECURE=0|1` pour forcer). Les cookies `Secure` exigent du HTTPS (sauf sur `http://localhost`) : mettez `BASE_URL=https://…` et `TRUSTED_PROXIES=1` derrière un proxy ; l'en-tête HSTS n'est envoyé qu'en HTTPS. Un avertissement est journalisé si `BASE_URL` est en http hors localhost.
+- **gunicorn** : `.venv/bin/gunicorn -c gunicorn.conf.py wsgi:app` (écoute sur `GUNICORN_BIND`, 127.0.0.1:8000 par défaut). **Un seul worker** (+ threads) : le planificateur tourne dans le processus web.
+- **Docker** : `docker compose up -d --build` ; la base et les sauvegardes vivent dans le volume `/data`. Renseignez `.env` (`BASE_URL`, `SECRET_KEY`, `ADMIN_EMAILS`, `SMTP_*`, `TRUSTED_PROXIES=1`). Sonde de santé : `/healthz`.
+- **Proxy HTTPS** : exemple Caddy (certificat automatique) — `finsim.example.com { reverse_proxy 127.0.0.1:8000 }`.
+- Renseignez `SECRET_KEY` (`python -c "import secrets;print(secrets.token_hex(32))"`) et ne gardez jamais `LOCALMODE=yes` en production (certificats TLS non vérifiés).

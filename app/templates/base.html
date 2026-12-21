@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="{{ g.lang }}" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf_token() }}">
+<title>{% block title %}{{ _("FinSim") }}{% endblock %} · FinSim</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fa/css/all.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.index') }}"><i class="fa-solid fa-chart-line"></i> {{ _("FinSim") }}</a>
+  <button class="burger" id="burger" aria-label="{{ _("Menu") }}" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+  <nav id="nav">
+    {% if g.user %}
+      <a href="{{ url_for('main.dashboard') }}"><i class="fa-solid fa-wallet"></i> {{ _("Portefeuille") }}</a>
+      <a href="{{ url_for('main.stats') }}"><i class="fa-solid fa-chart-pie"></i> {{ _("Stats") }}</a>
+      <a href="{{ url_for('main.market') }}"><i class="fa-solid fa-store"></i> {{ _("Marchés") }}</a>
+      <a href="{{ url_for('main.history') }}"><i class="fa-solid fa-clock-rotate-left"></i> {{ _("Ordres") }}</a>
+    {% endif %}
+    <a href="{{ url_for('main.leaderboard') }}"><i class="fa-solid fa-trophy"></i> {{ _("Classement") }}</a>
+    <a href="{{ url_for('main.rules') }}"><i class="fa-solid fa-book"></i> {{ _("Règles") }}</a>
+    {% if g.is_admin %}<a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> {{ _("Admin") }}</a>{% endif %}
+    <span class="spacer"></span>
+    {% if g.user %}
+      <a class="money" href="{{ url_for('main.dashboard') }}" title="{{ _('Disponible') }} / {{ _('Investi') }}">
+        <span><i class="fa-solid fa-coins"></i> {{ _("Disponible") }} <b>{{ nav_cash|eur }}</b></span>
+        <span><i class="fa-solid fa-arrow-trend-up"></i> {{ _("Investi") }} <b>{{ nav_invested|eur }}</b></span>
+      </a>
+      <a href="{{ url_for('main.notifications') }}" title="{{ _('Notifications') }}"><i class="fa-solid fa-bell"></i>{% if nav_unread %} <span class="badge">{{ nav_unread }}</span>{% endif %}</a>
+      <a href="{{ url_for('main.profile') }}"><i class="fa-solid fa-user"></i> {{ pub_name(g.user) }}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" title="{{ _("Déconnexion") }}"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </form>
+    {% else %}
+      <a class="btn small" href="{{ url_for('auth.login') }}"><i class="fa-solid fa-right-to-bracket"></i> {{ _("Connexion") }}</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container {% block mainclass %}{% endblock %}">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}" role="status">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<div class="langs">
+  {% for code, label in languages.items() %}
+  <form method="post" action="{{ url_for('main.set_lang') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="lang" value="{{ code }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="link {{ 'on' if g.lang == code }}" {{ 'aria-current=true' if g.lang == code }}>{{ label }}</button></form>
+  {% endfor %}
+  <span class="themes">{% for code, icon, lbl in [('dark', 'moon', _('Sombre')), ('light', 'sun', _('Clair')), ('auto', 'circle-half-stroke', _('Auto'))] %}
+  <form method="post" action="{{ url_for('main.set_theme') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="theme" value="{{ code }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="link {{ 'on' if theme == code }}" title="{{ lbl }}" aria-label="{{ lbl }}"><i class="fa-solid fa-{{ icon }}"></i></button></form>{% endfor %}</span>
+</div>
+<footer class="foot">{{ _("FinSim · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement.") }}
+  <br>{{ _("Logos fournis par") }} <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a>
+  <br><a href="https://github.com/jmousqueton/FinSim" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> {{ _("Source") }}</a> - Copyright 2026{% if current_year > 2026 %}-{{ current_year }}{% endif %} Julien Mousqueton</footer>
+<script type="application/json" id="i18n">{{ js_i18n()|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

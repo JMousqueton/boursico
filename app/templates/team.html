@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ tm.name }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-users"></i> {{ tm.name }}</h1>
+<p class="muted"><a href="{{ url_for('teams.index') }}"><i class="fa-solid fa-arrow-left"></i> {{ _("Classement des équipes") }}</a> · {{ _("{n} membre(s)", n=n) }}
+  {% if board %}· {{ _("Rang") }} #{{ board.rank }} · <span class="{{ 'up' if board.pnl_pct >= 0 else 'down' }}">{{ board.pnl_pct|pct }}</span>{% endif %}
+  {% if is_member %}· {{ _("Code d'invitation") }} : <code class="code">{{ tm.code }}</code>{% endif %}</p>
+<div class="tabs">{% for k, lbl in [('overall', _('En direct')), ('week', _('Semaine')), ('month', _('Mois'))] %}
+  <a class="{{ 'active' if period == k }}" href="{{ url_for('teams.show', tid=tm.id, period=k) }}">{{ lbl }}</a>{% endfor %}</div>
+<div class="card">{% include "_board.html" %}</div>
+{% if is_member %}<div class="row">
+  {% if is_leader %}<form method="post" action="{{ url_for('teams.delete', tid=tm.id) }}" data-confirm="{{ _('Dissoudre cette équipe ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small down-bg"><i class="fa-solid fa-trash-can"></i> {{ _("Dissoudre l'équipe") }}</button></form>
+  {% else %}<form method="post" action="{{ url_for('teams.leave', tid=tm.id) }}" data-confirm="{{ _('Quitter cette équipe ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small ghost"><i class="fa-solid fa-right-from-bracket"></i> {{ _("Quitter l'équipe") }}</button></form>{% endif %}</div>{% endif %}
+{% if is_leader %}<div class="card"><h2>{{ _("Gérer les membres") }}</h2><ul class="plain">
+  {% for r in rows if r.user['id'] != g.user.id %}<li><span>{{ r.name }}</span>
+    <form method="post" action="{{ url_for('teams.kick', tid=tm.id, uid=r.user['id']) }}" class="inline" data-confirm="{{ _('Retirer ce joueur ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link down" title="{{ _('Retirer') }}"><i class="fa-solid fa-user-minus"></i></button></form></li>
+  {% else %}<li class="muted">{{ _("Aucun autre membre pour l'instant.") }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+.venv/
+.git/
+.claude/
+instance/
+backups/
+tmp/
+.env
+__pycache__/
+*.pyc
+.DS_Store

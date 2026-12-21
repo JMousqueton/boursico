@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}{{ _("Statistiques") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-chart-pie"></i> {{ _("Statistiques") }}</h1>
+<p class="exports"><i class="fa-solid fa-file-csv"></i> {{ _("Exporter CSV") }} :
+  <a href="{{ url_for('main.export_csv', what='transactions') }}">{{ _("Ordres") }}</a> ·
+  <a href="{{ url_for('main.export_csv', what='positions') }}">{{ _("Positions") }}</a> ·
+  <a href="{{ url_for('main.export_csv', what='history') }}">{{ _("Évolution") }}</a> ·
+  <a href="{{ url_for('main.export_csv', what='dividends') }}">{{ _("Dividendes") }}</a></p>
+<section class="grid cols2-1">
+  <div class="card">
+    <div class="card-head"><h2>{{ _("Évolution") }}</h2>
+      <div class="seg" data-chart="equity"><button data-r="1d">{{ _("24h") }}</button><button data-r="7d" class="on">{{ _("7j") }}</button><button data-r="30d">{{ _("30j") }}</button><button data-r="all">{{ _("Tout") }}</button></div></div>
+    <label class="sortsel"><i class="fa-solid fa-scale-balanced"></i> {{ _("Comparer à") }}
+      <select data-chart="equity"><option value="">—</option>{% for b in benches %}<option value="{{ b.symbol }}">{{ b.name }}</option>{% endfor %}</select></label>
+    <div class="chart"><canvas id="equity" data-url="{{ url_for('main.api_portfolio_history') }}"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>{{ _("Répartition") }}</h2>
+      <div class="seg" id="alloc-mode"><button data-m="asset" class="on">{{ _("Par actif") }}</button><button data-m="market">{{ _("Par marché") }}</button></div></div>
+    <div class="chart"><canvas id="alloc" data-url="{{ url_for('main.api_portfolio') }}"></canvas></div>
+  </div>
+</section>
+<section class="card"><div class="card-head"><h2><i class="fa-solid fa-shield-halved"></i> {{ _("Indicateurs de risque") }}</h2>
+  <a class="small" href="{{ url_for('main.challenges') }}"><i class="fa-solid fa-flag-checkered"></i> {{ _("Défis de la semaine") }}</a></div>
+  {% if risk.ok %}<div class="grid cols4">
+    <div class="stat" title="{{ _('Plus forte baisse entre un sommet et le creux suivant de votre portefeuille.') }}"><span class="label">{{ _("Baisse maximale") }}</span><b class="{{ 'down' if risk.max_drawdown < 0 }}">{{ risk.max_drawdown|pct }}</b></div>
+    <div class="stat" title="{{ _('Amplitude des variations quotidiennes, ramenée sur un an (écart-type × √365).') }}"><span class="label">{{ _("Volatilité annualisée") }}</span><b>{{ risk.volatility|num }} %</b></div>
+    <div class="stat" title="{{ _('Rendement moyen quotidien divisé par sa volatilité, annualisé, sans taux sans risque. Plus il est élevé, meilleur est le rendement par unité de risque.') }}"><span class="label">{{ _("Ratio de Sharpe") }}</span><b>{% if risk.sharpe is not none %}{{ risk.sharpe|num }}{% else %}—{% endif %}</b></div>
+    <div class="stat"><span class="label">{{ _("Meilleur / pire jour") }}</span><b><span class="up">{{ risk.best_day|pct }}</span> <span class="muted">/</span> <span class="down">{{ risk.worst_day|pct }}</span></b></div>
+  </div><p class="muted small">{{ _("Calculé sur {n} jour(s) de valorisation. Indicatif : il n'y a pas de taux sans risque.", n=risk.days) }}</p>
+  {% else %}<p class="muted">{{ _("Données insuffisantes : il faut au moins {need} jours de valorisation (vous en avez {n}).", need=risk.need, n=risk.days) }}</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card-head"><h2><i class="fa-solid fa-receipt"></i> {{ _("Frais payés") }}</h2>
+    <span class="muted small" id="fees-total"></span></div>
+  <div class="chart"><canvas id="fees" data-url="{{ url_for('main.api_fees') }}"></canvas></div>
+  <p class="muted small" id="fees-empty" hidden>{{ _("Aucun frais pour l'instant : passez un ordre.") }}</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

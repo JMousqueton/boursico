@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ _("Défis hebdomadaires") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-flag-checkered"></i> {{ _("Défis hebdomadaires") }}</h1>
+<p class="muted">{{ _("Semaine {w} : les défis sont validés dimanche soir (lundi 00h00, heure locale). Chaque défi réussi vous apporte une notification et des badges.", w=wk) }}
+  {{ _("Défis réussis au total") }} : <b>{{ n_wins }}</b></p>
+<section class="grid cols3">
+{% for key, icon, name, desc in challenges %}{% set s = status[key] %}
+  <div class="card stat"><span class="label"><i class="fa-solid fa-{{ icon }}"></i> {{ _(name) }}</span>
+    <b class="{{ 'up' if s.done else '' }}">{% if s.done is none %}<span class="muted">{{ _("Indice indisponible") }}</span>
+      {% elif s.done %}<i class="fa-solid fa-circle-check"></i> {{ _("En bonne voie") }}{% else %}<i class="fa-regular fa-circle"></i> {{ _("Pas encore") }}{% endif %}</b>
+    <span class="small muted">{{ _(desc) }}</span>
+    {% if s.ref is defined and s.ref is not none %}<span class="small">{{ _("Vous") }} : {{ s.me|pct }} · {{ _("Indice") }} : {{ s.ref|pct }}</span>
+    {% elif s.me is defined and s.me is not none %}<span class="small">{{ _("Vous") }} : {{ s.me|pct }}</span>
+    {% elif s.n is defined %}<span class="small">{{ s.n }} / {{ s.target }}</span>{% endif %}</div>
+{% endfor %}
+</section>
+<div class="card"><h2>{{ _("Historique") }}</h2>
+  <div class="table-wrap"><table><thead><tr><th>{{ _("Semaine") }}</th><th>{{ _("Défis réussis") }}</th></tr></thead><tbody>
+  {% for w, keys in hist.items() %}<tr><td>{{ w }}</td><td>{% for k in keys %}<span class="chip up"><i class="fa-solid fa-{{ names[k][0] }}"></i> {{ _(names[k][1]) }}</span> {% endfor %}</td></tr>
+  {% else %}<tr><td colspan="2" class="muted center">{{ _("Aucun défi réussi pour l'instant : le premier bilan tombe lundi.") }}</td></tr>{% endfor %}</tbody></table></div></div>
+<p class="muted small">{{ _("Les défis « Battre un indice » exigent d'avoir passé au moins un ordre. Le bilan définitif est figé le lundi à partir des valorisations enregistrées.") }}</p>
+{% endblock %}

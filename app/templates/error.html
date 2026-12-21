@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ _("Erreur") }} {{ e.code }}{% endblock %}
+{% block content %}<div class="card center"><h1>{{ e.code }}</h1><p class="muted">{{ _(e.description) if e.code in (400, 429) else _('Page introuvable ou accès refusé.') }}</p><a class="btn" href="{{ url_for('main.index') }}">{{ _("Accueil") }}</a></div>{% endblock %}

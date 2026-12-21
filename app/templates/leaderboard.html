@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% set sortable = true %}{% block title %}{{ _("Classement") }}{% endblock %}
+{% block content %}
+<h1><i class="fa-solid fa-trophy"></i> {{ _("Classement") }}</h1>
+<div class="tabs">
+  {% for k, lbl in [('daily', _('Quotidien')), ('week', _('Semaine')), ('month', _('Mois')), ('overall', _('En direct')), ('market', _('Par marché')), ('hall', _('Hall of Fame'))] %}
+  <a class="{{ 'active' if view == k }}" href="{{ url_for('main.leaderboard', view=k) }}">{{ lbl }}</a>{% endfor %}{% if g.user %}<a class="mine" href="{{ url_for('main.challenges') }}"><i class="fa-solid fa-flag-checkered"></i> {{ _("Défis") }}</a>{% endif %}<a class="mine" href="{{ url_for('teams.index') }}"><i class="fa-solid fa-users"></i> {{ _("Équipes") }}</a>{% if g.user %}<a class="mine" href="{{ url_for('leagues.index') }}"><i class="fa-solid fa-people-group"></i> {{ _("Ligues") }}</a>{% endif %}
+</div>
+{% if view == 'market' %}<div class="tabs">{% for k, v in markets.items() %}<a class="{{ 'active' if scope == k }}" href="{{ url_for('main.leaderboard', view='market', scope=k) }}">{{ _(v) }}</a>{% endfor %}</div>{% endif %}
+{% if view == 'hall' %}
+{% for s in hall %}<div class="card"><h2><i class="fa-solid fa-trophy"></i> {{ s.season }}</h2>
+  <ol class="plain hall">{% for r in s.rows %}<li><span>{% if r.rank == 1 %}<i class="fa-solid fa-crown gold"></i>{% elif r.rank == 2 %}<i class="fa-solid fa-medal silver"></i>{% else %}<i class="fa-solid fa-medal bronze"></i>{% endif %}
+    {% if g.user and r.user['is_public'] and r.user['display_name'] %}<a href="{{ url_for('main.player', handle=r.user['handle']) }}">{{ r.name }}</a>{% else %}<span class="muted">{{ r.name }}</span>{% endif %}</span>
+    <span class="{{ 'up' if r.pnl_pct >= 0 else 'down' }}">{{ r.pnl_pct|pct }}</span></li>{% endfor %}</ol></div>
+{% else %}<div class="card"><p class="muted">{{ _("Aucune saison terminée pour l'instant : le premier podium sera publié au début du mois prochain.") }}</p></div>{% endfor %}
+{% else %}
+<form method="get" class="filters"><input type="hidden" name="view" value="{{ view }}">{% if view == 'market' %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}<label class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
+  <select name="sort" data-autosubmit>{% for k, lbl in [('rank', _('Rang')), ('name', _('Joueur')), ('total', _('Valeur')), ('pnl', _('Perf. totale'))] + ([('day', _('Jour'))] if view == 'daily' else []) %}<option value="{{ k }}" {{ 'selected' if k == sort }}>{{ lbl }}</option>{% endfor %}</select>
+  <select name="dir" data-autosubmit><option value="asc" {{ 'selected' if not desc }}>{{ _("Croissant") }}</option><option value="desc" {{ 'selected' if desc }}>{{ _("Décroissant") }}</option></select></label></form>
+<div class="card">
+  {% if view == 'daily' %}<p class="muted">{% if day %}{{ _("Classement du {d}.", d=day) }}{% else %}{{ _("Le premier classement sera publié ce soir.") }}{% endif %}</p>
+  {% elif view in ('week', 'month') %}<p class="muted">{{ _("Performance depuis le {d}.", d=day) }}</p>
+  {% elif view == 'market' %}<p class="muted">{{ _("Gain total sur ce marché (réalisé + latent + dividendes, frais déduits).") }}</p>{% endif %}
+  {% include "_board.html" %}
+</div>
+{% endif %}
+{% endblock %}

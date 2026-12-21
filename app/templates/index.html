@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ _("Accueil") }}{% endblock %}
+{% block content %}
+<section class="hero card">
+  <h1>{{ _("Investissez sans risque.") }} <span class="accent">{{ _("Battez le marché.") }}</span></h1>
+  <p class="muted">{{ _("Actions françaises, américaines, allemandes, britanniques et cryptos (BTC, XMR…). Cours actualisés chaque heure, classement chaque jour.") }}</p>
+  <div class="row">
+    {% if g.user %}<a class="btn" href="{{ url_for('main.dashboard') }}">{{ _("Mon portefeuille") }}</a>
+    {% else %}<a class="btn" href="{{ url_for('auth.login') }}"><i class="fa-solid fa-envelope"></i> {{ _("Commencer") }}</a>{% endif %}
+    <a class="btn ghost" href="{{ url_for('main.leaderboard') }}">{{ _("Voir le classement") }}</a>
+  </div>
+</section>
+<section class="grid cols3">
+  <div class="card stat"><span class="label">{{ _("Joueurs") }}</span><b>{{ stats.players }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Actifs disponibles") }}</span><b>{{ stats.assets }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Ordres passés") }}</span><b>{{ stats.trades }}</b></div>
+</section>
+<section class="card">
+  <h2><i class="fa-solid fa-trophy"></i> {{ _("Top 5") }}</h2>
+  {% include "_board.html" %}
+</section>
+{% endblock %}

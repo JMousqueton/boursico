@@ -1,0 +1,93 @@
+{% extends "base.html" %}{% block title %}{{ a.name }}{% endblock %}
+{% block content %}
+<h1>{{ logo(a.symbol, 36) }}{{ a.name }} <span class="muted">{{ a.symbol }}</span> <span class="chip">{{ _(markets[a.market]) }}</span>
+  {% if is_open is not none %}<span class="chip {{ 'up' if is_open else 'down' }}"><i class="fa-solid fa-{{ 'lock-open' if is_open else 'lock' }}"></i> {{ _("Ouvert") if is_open else _("Fermé") }}</span>{% endif %}
+  {% if stale %}<span class="chip down"><i class="fa-solid fa-triangle-exclamation"></i> {{ _("Cours périmé") }}</span>{% endif %}
+  <form method="post" action="{{ url_for('main.watchlist_toggle', symbol=a.symbol) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link star" title="{{ _('Retirer des favoris') if watched else _('Ajouter aux favoris') }}"><i class="fa-{{ 'solid' if watched else 'regular' }} fa-star {{ 'gold' if watched }}"></i></button></form></h1>
+<section class="grid cols2-1">
+  <div class="card">
+    <div class="card-head"><h2 id="price" data-fee="{{ fee_pct }}" data-last="{{ a.last_price_eur or 0 }}" data-kind="{{ a.kind }}">{{ a.last_price_eur|eur }}</h2>
+      <label class="cmp"><span class="sr">{{ _("Comparer avec") }}</span><select id="compare" data-chart="pricechart" aria-label="{{ _('Comparer avec') }}"><option value="">{{ _("Comparer avec…") }}</option>{% for o in others %}<option value="{{ o.symbol }}">{{ o.symbol }} · {{ o.name }}</option>{% endfor %}</select></label>
+      <div class="seg" data-type="pricechart"><button data-t="line" class="on" title="{{ _('Courbe') }}"><i class="fa-solid fa-chart-line"></i></button><button data-t="candles" title="{{ _('Chandeliers') }}"><i class="fa-solid fa-chart-simple"></i></button></div>
+      <div class="seg" data-chart="pricechart"><button data-r="1d">{{ _("24h") }}</button><button data-r="7d" class="on">{{ _("7j") }}</button><button data-r="30d">{{ _("30j") }}</button><button data-r="all">{{ _("Tout") }}</button></div></div>
+    <div class="chart"><canvas id="pricechart" data-symbol="{{ a.symbol }}" data-url="{{ url_for('main.api_asset_history', symbol=a.symbol) }}"></canvas></div>
+    <p class="muted small">{{ _("Dernière mise à jour : {d} · devise d'origine : {c}", d=a.last_update|dt, c=a.currency) }}</p>
+  </div>
+  <div class="col">
+  <div class="card">
+    <h2>{{ _("Passer un ordre") }}</h2>
+    <p class="muted small">{{ _("Liquidités :") }} <b>{{ g.user.cash|eur }}</b>{% if pos %} · {{ _("Position :") }} <b>{{ pos.quantity|qty }}</b>{% endif %}</p>
+    <form method="post" action="{{ url_for('main.trade') }}" id="trade">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="asset_id" value="{{ a.id }}">
+      <label for="qty">{{ _("Quantité") }}</label>
+      <input id="qty" name="quantity" inputmode="decimal" required placeholder="{{ '1' if a.kind == 'stock' else '0,01' }}">
+      {% if block %}<p class="flash error"><i class="fa-solid fa-ban"></i> {{ block }}</p>{% endif %}
+      <p class="muted small" id="estimate">{{ _("Estimation : —") }}</p>
+      <div class="row">
+        <button class="btn up-bg" name="side" value="buy" {{ 'disabled' if not a.last_price_eur or block }}><i class="fa-solid fa-arrow-trend-up"></i> {{ _("Acheter") }}</button>
+        <button class="btn down-bg" name="side" value="sell" {{ 'disabled' if not pos or block }}><i class="fa-solid fa-arrow-trend-down"></i> {{ _("Vendre") }}</button>
+      </div>
+      {% if can_queue %}<div class="row">
+        <button class="btn small ghost" name="side" value="buy" formaction="{{ url_for('main.queue_order') }}" title="{{ _('Exécuté à la première mise à jour après l\'ouverture') }}"><i class="fa-regular fa-clock"></i> {{ _("Acheter à l'ouverture") }}</button>
+        <button class="btn small ghost" name="side" value="sell" formaction="{{ url_for('main.queue_order') }}" {{ 'disabled' if not pos }}><i class="fa-regular fa-clock"></i> {{ _("Vendre à l'ouverture") }}</button>
+      </div>{% endif %}
+    </form>
+    <p class="muted small">{{ _("Frais : {f} % par ordre (frais de change inclus pour les actions hors euro). Exécution au dernier cours connu, avec un écart achat/vente de {s} %.", f=fee_pct|num, s=spread|num) }}</p>
+  </div>
+  {% if a.last_price_eur %}
+  <div class="card">
+    <h2><i class="fa-solid fa-hourglass-half"></i> {{ _("Achat limite") }}</h2>
+    <form method="post" action="{{ url_for('main.conditional_create') }}" class="autoform">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="asset_id" value="{{ a.id }}">
+      <input type="hidden" name="kind" value="limit_buy"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}">
+      <div class="row wrap">
+        <div><label>{{ _("Acheter quand le cours tombe à (€)") }}</label><input name="trigger" inputmode="decimal" required value="{{ '%.2f'|format(a.last_price_eur * 0.95) }}"></div>
+        <div><label>{{ _("Quantité") }}</label><input name="quantity" inputmode="decimal" required placeholder="{{ '1' if a.kind == 'stock' else '0,01' }}"></div>
+        <button class="btn small">{{ _("Programmer") }}</button>
+      </div>
+    </form>
+    {% set buys = orders|selectattr('kind','equalto','limit_buy')|list %}{% if buys %}<ul class="plain">{% for o in buys %}<li><span><span class="chip up">{{ _("Achat limite") }}</span> ≤ <b>{{ o.trigger_price_eur|eur }}</b> · {{ o.quantity|qty }}</span>
+      <form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}</ul>{% endif %}
+    {% set queued = orders|selectattr('kind','in',['queued_buy','queued_sell'])|list %}{% if queued %}<h3>{{ _("En file pour l'ouverture") }}</h3><ul class="plain">{% for o in queued %}<li><span><span class="chip {{ 'up' if o.kind == 'queued_buy' else 'down' }}">{{ _("Achat") if o.kind == 'queued_buy' else _("Vente") }}</span> {{ o.quantity|qty }}</span>
+      <form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}</ul>{% endif %}
+    <h2><i class="fa-solid fa-bell"></i> {{ _("Alerte de prix") }}</h2>
+    <form method="post" action="{{ url_for('main.alert_create') }}" class="autoform">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="asset_id" value="{{ a.id }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}">
+      <div class="row wrap"><div><label>{{ _("Me prévenir quand le cours atteint (€)") }}</label><input name="price" inputmode="decimal" required placeholder="{{ '%.2f'|format(a.last_price_eur) }}"></div><button class="btn small">{{ _("Créer l'alerte") }}</button></div>
+    </form>
+    {% if alerts %}<ul class="plain">{% for al in alerts %}<li><span><span class="chip">{{ _("Alerte") }}</span> {{ '≥' if al.direction == 'above' else '≤' }} <b>{{ al.price_eur|eur }}</b></span>
+      <form method="post" action="{{ url_for('main.alert_cancel', aid=al.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+  {% if pos %}
+  <div class="card">
+    <h2><i class="fa-solid fa-bullseye"></i> {{ _("Ventes automatiques") }}</h2>
+    {% for kind, label, icon, mult in [('take_profit', 'Vente auto', 'bullseye', 1.1), ('stop_loss', 'Stop-loss', 'shield-halved', 0.9)] %}
+    <form method="post" action="{{ url_for('main.conditional_create') }}" class="autoform">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="asset_id" value="{{ a.id }}">
+      <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}">
+      <h3><i class="fa-solid fa-{{ icon }}"></i> {{ _(label) }}</h3>
+      <div class="row wrap">
+        <div><label>{{ _("Si le cours dépasse (€)") if kind == 'take_profit' else _("Si le cours tombe à (€)") }}</label>
+          <input name="trigger" inputmode="decimal" required value="{{ '%.2f'|format((a.last_price_eur or 0) * mult) }}"></div>
+        <div><label>{{ _("Vendre (% de la position)") }}</label><input name="percent" type="number" min="1" max="100" step="1" value="100" required></div>
+        <button class="btn small">{{ _("Programmer") }}</button>
+      </div>
+    </form>
+    {% endfor %}
+    {% set sells = orders|selectattr('kind','in',['take_profit','stop_loss'])|list %}{% if sells %}
+    <h3>{{ _("En attente") }}</h3>
+    <ul class="plain">
+      {% for o in sells %}<li><span><span class="chip {{ 'up' if o.kind == 'take_profit' else 'down' }}">{{ _("Gain") if o.kind == 'take_profit' else _("Stop-loss") }}</span>
+        {{ '≥' if o.kind == 'take_profit' else '≤' }} <b>{{ o.trigger_price_eur|eur }}</b> · {{ o.percent }} %</span>
+        <form method="post" action="{{ url_for('main.conditional_cancel', oid=o.id) }}" class="inline" data-confirm="{{ _('Annuler cet ordre ?') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('main.asset', symbol=a.symbol) }}"><button class="link down" title="{{ _('Annuler') }}"><i class="fa-solid fa-xmark"></i></button></form></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <p class="muted small">{{ _("Les seuils sont vérifiés à chaque mise à jour des cours (toutes les heures) ; la vente a lieu au cours constaté, frais inclus.") }}</p>
+  </div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}
