@@ -117,7 +117,7 @@ def dashboard():
         s["positions"].sort(key=keys[sort], reverse=desc)
     else:
         sort = ""
-    return render_template("dashboard.html", s=s, rank=rank, sort=sort, desc=desc, last_update=_last_update(db), orders=orders, pending=pending)
+    return render_template("dashboard.html", reserved=game.reserved_cash(db, g.user["id"]), s=s, rank=rank, sort=sort, desc=desc, last_update=_last_update(db), orders=orders, pending=pending)
 
 
 def _last_update(db):
@@ -191,7 +191,7 @@ def asset(symbol):
                         (g.user["id"], a["id"])).fetchall()
     watched = bool(db.execute("SELECT 1 FROM watchlist WHERE user_id=? AND asset_id=?", (g.user["id"], a["id"])).fetchone())
     others = db.execute("SELECT symbol,name FROM assets WHERE enabled=1 AND id<>? ORDER BY symbol", (a["id"],)).fetchall()
-    return render_template("asset.html", queue_tip=queue_tip, a=a, pos=pos, orders=orders, markets=MARKETS, fee_pct=game.fee_rate(db, a),
+    return render_template("asset.html", avail=game.available_cash(db, g.user["id"]), reserved=game.reserved_cash(db, g.user["id"]), queue_tip=queue_tip, a=a, pos=pos, orders=orders, markets=MARKETS, fee_pct=game.fee_rate(db, a),
                            alerts=alerts, watched=watched, others=others, spread=float(get_setting(db, "spread_pct")),
                            block=t(blocked[0], **blocked[1]) if blocked else None, can_queue=game.can_queue(db, a),
                            is_open=hours.is_open(a["market"], time.time()) if a["kind"] == "stock" else None,
@@ -472,7 +472,8 @@ def api_portfolio():
     by_market = {}
     for p in s["positions"]:
         by_market[p["market"]] = by_market.get(p["market"], 0) + p["value"]
-    return jsonify(total=s["total"], cash=s["cash"], positions_value=s["positions_value"], pnl=s["pnl"],
+    reserved = game.reserved_cash(get_db(), g.user["id"])
+    return jsonify(available=max(0.0, s["cash"] - reserved), reserved=reserved, total=s["total"], cash=s["cash"], positions_value=s["positions_value"], pnl=s["pnl"],
                    pnl_pct=s["pnl_pct"], allocation=[{"label": t("Liquidités"), "value": s["cash"]}] +
                    [{"label": p["symbol"], "value": p["value"]} for p in s["positions"]],
                    by_market=[{"label": t("Liquidités"), "value": s["cash"]}] +

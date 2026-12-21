@@ -22,7 +22,7 @@ def t(msg, **kw):
 
 def js_i18n():
     keys = ["Estimation : —", "Estimation : {a} € + {f} € de frais", "Opération annulée.", "Erreur",
-            "Liquidités", "Aucun résultat.", "Ajouter et trader", "Ajout impossible", "Recherche…", "Frais du jour", "Cumul des frais", "Total : {t} ({p} % du capital)", "Portefeuille", "Ouverture", "Plus haut", "Plus bas", "Clôture", "Joueurs", "Inscriptions", "Joueurs actifs", "Volume", "Ordres", "Frais"]
+            "Liquidités", "Aucun résultat.", "Ajouter et trader", "Ajout impossible", "Recherche…", "Frais du jour", "Cumul des frais", "Total : {t} ({p} % du capital)", "Portefeuille", "Ouverture", "Plus haut", "Plus bas", "Clôture", "Joueurs", "Inscriptions", "Joueurs actifs", "Volume", "Ordres", "Frais", "dont {r} réservés pour des achats programmés"]
     from .tz import display_name
     return {"locale": "fr-FR" if g.lang == "fr" else "en-GB", "tz": display_name(), "m": {k: t(k) for k in keys}}
 

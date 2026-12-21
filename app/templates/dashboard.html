@@ -5,7 +5,8 @@
 <section class="grid cols4" id="stats" data-url="{{ url_for('main.api_portfolio') }}">
   <div class="card stat"><span class="label">{{ _("Valeur totale") }}</span><b id="st-total">{{ s.total|eur }}</b></div>
   <div class="card stat"><span class="label">{{ _("Gain / perte") }}</span><b id="st-pnl" class="{{ 'up' if s.pnl >= 0 else 'down' }}">{{ s.pnl|eur }} <small>({{ s.pnl_pct|pct }})</small></b></div>
-  <div class="card stat"><span class="label">{{ _("Liquidités") }}</span><b id="st-cash">{{ s.cash|eur }}</b></div>
+  <div class="card stat"><span class="label">{{ _("Liquidités disponibles") }}</span><b id="st-cash">{{ (s.cash - reserved)|eur if reserved > 0 else s.cash|eur }}</b>
+    <span class="small muted" id="st-reserved">{% if reserved > 0.005 %}{{ _("dont {r} réservés pour des achats programmés", r=reserved|eur) }}{% endif %}</span></div>
   <div class="card stat"><span class="label">{{ _("Rang") }}</span><b>{{ '#%s'|format(rank) if rank else '—' }}</b></div>
 </section>
 <section class="card">

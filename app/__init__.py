@@ -9,6 +9,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import admin, auth, backup, db as dbm, i18n, leagues, logos, market, security, teams, tz as tzmod, views
 from .config import Config
+from . import game
 from .game import public_name
 
 
@@ -90,7 +91,8 @@ def create_app(config=None):
             "SELECT COALESCE(SUM(p.quantity*COALESCE(a.last_price_eur,p.avg_cost_eur)),0) FROM positions p "
             "JOIN assets a ON a.id=p.asset_id WHERE p.user_id=?", (u["id"],)).fetchone()[0]
         unread = dbm.get_db().execute("SELECT COUNT(*) FROM notifications WHERE user_id=? AND read=0", (u["id"],)).fetchone()[0]
-        return {"nav_cash": u["cash"], "nav_invested": invested, "nav_unread": unread}
+        reserved = game.reserved_cash(dbm.get_db(), u["id"])
+        return {"nav_cash": max(0.0, u["cash"] - reserved), "nav_reserved": reserved, "nav_invested": invested, "nav_unread": unread}
 
     @app.get("/healthz")
     def healthz():

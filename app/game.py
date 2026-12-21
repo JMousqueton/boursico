@@ -147,7 +147,40 @@ def fee_rate(db, a):
     return rate
 
 
-def place_order(db, user_id, asset_id, side, raw_qty, ip=None):
+def _buy_estimate(db, o, price_eur):
+    """Coût maximal estimé d'un achat en attente : quantité × cours (± demi-écart) + frais."""
+    half = float(get_setting(db, "spread_pct")) / 200
+    rate = float(get_setting(db, "fee_pct"))
+    if o["akind"] == "stock" and o["currency"] != "EUR":
+        rate += float(get_setting(db, "fx_fee_pct"))
+    return o["quantity"] * price_eur * (1 + half) * (1 + rate / 100)
+
+
+def reserved_cash(db, user_id):
+    """Liquidités réservées par les achats programmés (achat limite et achat à l'ouverture) en attente.
+    Elles restent dans `cash` (la valeur totale ne change pas) mais ne sont plus disponibles pour d'autres achats."""
+    total = 0.0
+    for o in db.execute("SELECT o.kind, o.quantity, o.trigger_price_eur, a.kind AS akind, a.currency, a.last_price_eur "
+                        "FROM conditional_orders o JOIN assets a ON a.id=o.asset_id "
+                        "WHERE o.user_id=? AND o.status='pending' AND o.kind IN ('limit_buy','queued_buy')", (user_id,)):
+        price = o["trigger_price_eur"] if o["kind"] == "limit_buy" else (o["last_price_eur"] or 0)
+        total += _buy_estimate(db, o, price)
+    return total
+
+
+def available_cash(db, user_id):
+    c = db.execute("SELECT cash FROM users WHERE id=?", (user_id,)).fetchone()
+    return max(0.0, (c["cash"] if c else 0.0) - reserved_cash(db, user_id))
+
+
+def _reserve_check(db, user_id, cost):
+    avail = available_cash(db, user_id)
+    if cost > avail + EPS:
+        raise TradeError("Liquidités insuffisantes : {total} € requis, {cash} € disponibles.",
+                         total=f"{cost:,.2f}", cash=f"{avail:,.2f}")
+
+
+def place_order(db, user_id, asset_id, side, raw_qty, ip=None, check_reserve=True):
     if side not in ("buy", "sell"):
         raise TradeError("Ordre invalide.")
     with tx(db):
@@ -170,6 +203,8 @@ def place_order(db, user_id, asset_id, side, raw_qty, ip=None):
             if total > u["cash"] + EPS:
                 raise TradeError("Liquidités insuffisantes : {total} € requis, {cash} € disponibles.",
                                  total=f"{total:,.2f}", cash=f"{u['cash']:,.2f}")
+            if check_reserve:   # les achats programmés en attente réservent des liquidités
+                _reserve_check(db, user_id, total)
             db.execute("UPDATE users SET cash=cash-? WHERE id=?", (total, user_id))
             if pos:
                 nq = pos["quantity"] + qty
@@ -247,6 +282,7 @@ def create_limit_buy(db, user_id, asset_id, raw_qty, raw_trigger):
         if db.execute("SELECT COUNT(*) FROM conditional_orders WHERE user_id=? AND status='pending'",
                       (user_id,)).fetchone()[0] >= MAX_PENDING:
             raise TradeError("Trop d'ordres en attente (max {n}).", n=MAX_PENDING)
+        _reserve_check(db, user_id, _buy_estimate(db, {"quantity": qty, "akind": a["kind"], "currency": a["currency"]}, trig))
         db.execute("INSERT INTO conditional_orders(user_id,asset_id,kind,trigger_price_eur,percent,quantity,created_at) "
                    "VALUES (?,?,?,?,?,?,?)", (user_id, asset_id, "limit_buy", trig, 100, qty, int(time.time())))
         audit(db, "order.conditional.created", user_id, None, f"{a['symbol']} <= {trig} buy {qty} (limit_buy)")
@@ -281,6 +317,8 @@ def create_queued_order(db, user_id, asset_id, side, raw_qty):
         if db.execute("SELECT COUNT(*) FROM conditional_orders WHERE user_id=? AND status='pending'",
                       (user_id,)).fetchone()[0] >= MAX_PENDING:
             raise TradeError("Trop d'ordres en attente (max {n}).", n=MAX_PENDING)
+        if side == "buy":
+            _reserve_check(db, user_id, _buy_estimate(db, {"quantity": qty, "akind": a["kind"], "currency": a["currency"]}, a["last_price_eur"]))
         db.execute("INSERT INTO conditional_orders(user_id,asset_id,kind,trigger_price_eur,percent,quantity,created_at) "
                    "VALUES (?,?,?,?,?,?,?)", (user_id, asset_id, "queued_" + side, 0, 100, qty, int(time.time())))
         audit(db, "order.queued.created", user_id, None, f"{a['symbol']} {side} {qty}")
@@ -316,7 +354,7 @@ def run_conditional_orders(db):
             try:
                 if qty <= 0:
                     raise TradeError("Vous ne détenez pas cet actif.")
-                a, qty, price, fee = place_order(db, o["user_id"], o["asset_id"], side, qty)
+                a, qty, price, fee = place_order(db, o["user_id"], o["asset_id"], side, qty, check_reserve=False)
             except TradeError as e:
                 db.execute("UPDATE conditional_orders SET status='expired', done_at=? WHERE id=?", (now, o["id"]))
                 notify(db, o["user_id"], "Ordre en file expiré : {s} ({why}).", s=o["symbol"], why=t_fr(e.msg, **e.kw),
@@ -333,7 +371,7 @@ def run_conditional_orders(db):
             continue
         if o["kind"] == "limit_buy":
             try:
-                a, qty, price, fee = place_order(db, o["user_id"], o["asset_id"], "buy", o["quantity"])
+                a, qty, price, fee = place_order(db, o["user_id"], o["asset_id"], "buy", o["quantity"], check_reserve=False)
             except TradeError as e:
                 db.execute("UPDATE conditional_orders SET status='expired', done_at=? WHERE id=?", (now, o["id"]))
                 notify(db, o["user_id"], "Ordre limite d'achat expiré : {s} ({why}).", s=o["symbol"], why=t_fr(e.msg, **e.kw),

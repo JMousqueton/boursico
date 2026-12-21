@@ -150,7 +150,7 @@
     const refresh = async () => {
       const d = await getJSON(st.dataset.url);
       const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-      set('st-total', fmtE(d.total)); set('st-cash', fmtE(d.cash));
+      set('st-total', fmtE(d.total)); set('st-cash', fmtE(d.available ?? d.cash)); set('st-reserved', d.reserved > 0.005 ? SF.I.m['dont {r} réservés pour des achats programmés'].replace('{r}', fmtE(d.reserved)) : '');
       const p = document.getElementById('st-pnl');
       if (p) { p.textContent = `${fmtE(d.pnl)} (${d.pnl_pct >= 0 ? '+' : ''}${new Intl.NumberFormat(SF.I.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(d.pnl_pct)} %)`; p.className = d.pnl >= 0 ? 'up' : 'down'; }
     };
@@ -179,7 +179,7 @@
       const d = await getJSON(al.dataset.url);
       last = d; draw(d);
       const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-      set('st-total', fmtE(d.total)); set('st-cash', fmtE(d.cash));
+      set('st-total', fmtE(d.total)); set('st-cash', fmtE(d.available ?? d.cash)); set('st-reserved', d.reserved > 0.005 ? SF.I.m['dont {r} réservés pour des achats programmés'].replace('{r}', fmtE(d.reserved)) : '');
       const p = document.getElementById('st-pnl');
       if (p) { p.textContent = `${fmtE(d.pnl)} (${d.pnl_pct >= 0 ? '+' : ''}${new Intl.NumberFormat(SF.I.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(d.pnl_pct)} %)`; p.className = d.pnl >= 0 ? 'up' : 'down'; }
     };

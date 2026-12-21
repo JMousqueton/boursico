@@ -1,5 +1,8 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Les achats programmés (achat limite, achat à l'ouverture) réservent leur montant estimé (quantité × cours, écart et frais compris) : il est déduit de vos liquidités disponibles tant que l'ordre est en attente, et libéré s'il est annulé ou expire. Votre valeur totale ne change pas.": "Scheduled buys (limit buy, buy at open) reserve their estimated amount (quantity × price, spread and fees included): it is deducted from your available cash while the order is pending, and released if it is cancelled or expires. Your total value does not change.",
+    "Liquidités disponibles": "Available cash", "Réservé (ordres programmés)": "Reserved (scheduled orders)",
+    "dont {r} réservés pour des achats programmés": "of which {r} reserved for scheduled buys", "{r} réservés": "{r} reserved",
     "Fuseau horaire d'affichage": "Display time zone", "Par défaut du serveur": "Server default", "Fuseau horaire invalide.": "Invalid time zone.",
     "Dates, heures d'ouverture des marchés et graphiques s'affichent dans ce fuseau. Les classements et défis restent calés sur le fuseau du serveur.": "Dates, market opening times and charts are shown in this time zone. Leaderboards and challenges stay on the server's time zone.",
     "Marché ouvert : exécution à la prochaine mise à jour des cours.": "Market open: executed at the next price update.",

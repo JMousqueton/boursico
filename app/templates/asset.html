@@ -16,7 +16,7 @@
   <div class="col">
   <div class="card">
     <h2>{{ _("Passer un ordre") }}</h2>
-    <p class="muted small">{{ _("Liquidités :") }} <b>{{ g.user.cash|eur }}</b>{% if pos %} · {{ _("Position :") }} <b>{{ pos.quantity|qty }}</b>{% endif %}</p>
+    <p class="muted small">{{ _("Liquidités :") }} <b>{{ avail|eur }}</b>{% if reserved > 0.005 %} <span title="{{ _('Réservé (ordres programmés)') }}">({{ _("{r} réservés", r=reserved|eur) }})</span>{% endif %}{% if pos %} · {{ _("Position :") }} <b>{{ pos.quantity|qty }}</b>{% endif %}</p>
     <form method="post" action="{{ url_for('main.trade') }}" id="trade">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="asset_id" value="{{ a.id }}">
