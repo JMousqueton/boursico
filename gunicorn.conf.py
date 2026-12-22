@@ -1,4 +1,4 @@
-"""Configuration gunicorn de FinSim.
+"""Configuration gunicorn de Boursico.
 
 IMPORTANT : un SEUL processus (workers = 1). Le planificateur (cours horaires, classement, sauvegarde) tourne
 dans le processus web ; plusieurs workers le démarreraient plusieurs fois. Le verrou en base évite les

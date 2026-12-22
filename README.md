@@ -1,4 +1,4 @@
-# FinSim — simulation de bourse & crypto
+# Boursico — simulation de bourse & crypto
 
 Jeu multijoueur (Flask + SQLite) : chaque joueur démarre avec un capital virtuel et investit dans des actions
 françaises, américaines, allemandes, britanniques et des cryptos (BTC, XMR, ETH, SOL, LTC).

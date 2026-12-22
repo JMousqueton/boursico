@@ -70,7 +70,7 @@ def notify(db, user_id, msg, url=None, _email=True, **kw):
             from .security import send_email
             fr, en = t_fr(msg, **kw), t_fr(EN.get(msg, msg), **kw)
             link = (current_app.config["BASE_URL"] + url) if url else current_app.config["BASE_URL"]
-            send_email(u["email"], "FinSim · " + fr[:70], f"{fr}\n{en}\n\n{link}\n")
+            send_email(u["email"], "Boursico · " + fr[:70], f"{fr}\n{en}\n\n{link}\n")
     except Exception:  # noqa: BLE001 - une notification ne doit jamais bloquer un ordre
         import logging
         logging.getLogger("finsim").exception("notification")

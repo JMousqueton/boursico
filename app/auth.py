@@ -66,7 +66,7 @@ def _send_link(email, nxt):
     db.execute("INSERT INTO magic_tokens(token_hash,email,created_at,expires_at,ip) VALUES (?,?,?,?,?)",
                (_hash(token), email, now, now + TOKEN_TTL, client_ip()))
     link = f"{current_app.config['BASE_URL']}/auth/verify/{token}" + ("?" + urlencode({"next": nxt}) if nxt else "")
-    send_email(email, t("Votre lien de connexion FinSim"),
+    send_email(email, t("Votre lien de connexion Boursico"),
                t("Bonjour,\n\nCliquez sur ce lien pour vous connecter (valable 15 minutes, usage unique) :\n{link}\n\n"
                  "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.", link=link))
 

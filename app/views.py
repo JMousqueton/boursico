@@ -726,20 +726,20 @@ def export_csv(what):
     if what == "transactions":
         rows = db.execute("SELECT t.*, a.symbol, a.name FROM transactions t JOIN assets a ON a.id=t.asset_id "
                           "WHERE t.user_id=? ORDER BY t.ts", (uid,))
-        return _csv("finsim-orders.csv", ["date", "side", "symbol", "name", "quantity", "price_eur", "fee_eur", "amount_eur"],
+        return _csv("boursico-orders.csv", ["date", "side", "symbol", "name", "quantity", "price_eur", "fee_eur", "amount_eur"],
                     [(iso(r["ts"]), r["side"], r["symbol"], r["name"], r["quantity"], round(r["price_eur"], 6),
                       round(r["fee_eur"], 6), round(r["quantity"] * r["price_eur"], 2)) for r in rows])
     if what == "positions":
         pos, _ = game.portfolio(db, uid)
-        return _csv("finsim-positions.csv", ["symbol", "name", "market", "quantity", "avg_cost_eur", "price_eur", "value_eur", "pnl_eur", "pnl_pct"],
+        return _csv("boursico-positions.csv", ["symbol", "name", "market", "quantity", "avg_cost_eur", "price_eur", "value_eur", "pnl_eur", "pnl_pct"],
                     [(p["symbol"], p["name"], p["market"], p["quantity"], round(p["avg_cost_eur"], 6), round(p["price"] or 0, 6),
                       round(p["value"], 2), round(p["pnl"], 2), round(p["pnl_pct"], 2)) for p in pos])
     if what == "history":
         rows = db.execute("SELECT * FROM snapshots WHERE user_id=? ORDER BY ts", (uid,))
-        return _csv("finsim-portfolio-history.csv", ["date", "cash_eur", "positions_eur", "total_eur"],
+        return _csv("boursico-portfolio-history.csv", ["date", "cash_eur", "positions_eur", "total_eur"],
                     [(iso(r["ts"]), round(r["cash"], 2), round(r["positions_value"], 2), round(r["total"], 2)) for r in rows])
     if what == "dividends":
         rows = db.execute("SELECT d.*, a.symbol FROM dividend_payments d JOIN assets a ON a.id=d.asset_id WHERE d.user_id=? ORDER BY d.paid_at", (uid,))
-        return _csv("finsim-dividends.csv", ["date", "symbol", "quantity", "amount_eur"],
+        return _csv("boursico-dividends.csv", ["date", "symbol", "quantity", "amount_eur"],
                     [(iso(r["paid_at"]), r["symbol"], r["quantity"], r["amount_eur"]) for r in rows])
     abort(404)

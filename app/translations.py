@@ -221,8 +221,8 @@ EN = {
     "public": "public", "privé": "private", "Ajouter": "Add", "Valeur": "Value",
     "Marché": "Market", "Cours": "Price", "Quantité": "Quantity", "Qté": "Qty", "Poids": "Weight",
     "ou": "or", "Profil": "Profile",
-    "FinSim · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement.":
-        "FinSim · stock market simulation game — no real money, no investment advice.",
+    "Boursico · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement.":
+        "Boursico · stock market simulation game — no real money, no investment advice.",
     # marchés
     "États-Unis": "United States", "Allemagne": "Germany", "Royaume-Uni": "United Kingdom",
     # --- accueil
@@ -251,7 +251,7 @@ EN = {
     "Lien invalide ou expiré. Demandez-en un nouveau.": "Invalid or expired link. Please request a new one.",
     "Bienvenue ! Pensez à ajouter une passkey dans votre profil.": "Welcome! Consider adding a passkey in your profile.",
     "Connectez-vous pour continuer.": "Log in to continue.",
-    "Votre lien de connexion FinSim": "Your FinSim login link",
+    "Votre lien de connexion Boursico": "Your Boursico login link",
     "Bonjour,\n\nCliquez sur ce lien pour vous connecter (valable 15 minutes, usage unique) :\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.":
         "Hello,\n\nClick this link to log in (valid for 15 minutes, single use):\n{link}\n\nIf you did not request this, please ignore this message.",
     # passkeys / profil

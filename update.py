@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mise à jour de FinSim (inspiré du update.sh de Yet-Another-Blog).
+"""Mise à jour de Boursico (inspiré du update.sh de Yet-Another-Blog).
 
 Étapes : fetch → (sauvegarde de la base + mémorisation du commit actuel) → git pull --ff-only
          → pip install si requirements.txt a changé → redémarrage (--restart) → contrôle /healthz
@@ -206,7 +206,7 @@ def health_check(url, wait=40):
 # ------------------------------------------------------------------ principal
 def main():
     global LOG_FILE
-    ap = argparse.ArgumentParser(description="Met à jour FinSim (git pull + pip + redémarrage + contrôle de santé).")
+    ap = argparse.ArgumentParser(description="Met à jour Boursico (git pull + pip + redémarrage + contrôle de santé).")
     ap.add_argument("--check", action="store_true", help="vérifie seulement, ne modifie rien (sortie 10 si une mise à jour existe)")
     ap.add_argument("--restart", action="store_true", help="redémarre le service si le code ou les dépendances ont changé")
     ap.add_argument("--service", default=os.environ.get("FINSIM_SERVICE", "finsim"), help="nom du service systemd (défaut : finsim)")

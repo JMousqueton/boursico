@@ -29,7 +29,7 @@ class Config:
     BASE_URL = os.environ.get("BASE_URL", "http://localhost:5000").rstrip("/")
     _u = urlparse(BASE_URL)
     RP_ID = _u.hostname or "localhost"
-    RP_NAME = "FinSim"
+    RP_NAME = "Boursico"
     ORIGIN = f"{_u.scheme}://{_u.netloc}"
     SECRET_KEY = _secret_key()
     DATABASE = str((ROOT / os.environ.get("DATABASE", "instance/simfin.db")).resolve())
@@ -41,7 +41,7 @@ class Config:
     SMTP_USER = os.environ.get("SMTP_LOGIN") or os.environ.get("SMTP_USER", "")
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
     SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
-    MAIL_FROM = os.environ.get("MAIL_FROM", "FinSim <no-reply@localhost>")
+    MAIL_FROM = os.environ.get("MAIL_FROM", "Boursico <no-reply@localhost>")
     # LOCALMODE=yes : poste de dev derrière un proxy TLS (Zscaler) -> certificats non vérifiés pour les cours,
     # et les liens magic link sont écrits dans ./tmp/magic_links.log au lieu d'être envoyés par email.
     LOCALMODE = os.environ.get("LOCALMODE", "no").strip().lower() in ("yes", "y", "true", "1")

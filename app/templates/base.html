@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf_token() }}">
-<title>{% block title %}{{ _("FinSim") }}{% endblock %} · FinSim</title>
+<title>{% block title %}{{ _("Boursico") }}{% endblock %} · Boursico</title>
 <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fa/css/all.min.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="{{ url_for('main.index') }}"><i class="fa-solid fa-chart-line"></i> {{ _("FinSim") }}</a>
+  <a class="brand" href="{{ url_for('main.index') }}"><i class="fa-solid fa-chart-line"></i> {{ _("Boursico") }}</a>
   <button class="burger" id="burger" aria-label="{{ _("Menu") }}" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
   <nav id="nav">
     {% if g.user %}
@@ -55,7 +55,7 @@
   <span class="themes">{% for code, icon, lbl in [('dark', 'moon', _('Sombre')), ('light', 'sun', _('Clair')), ('auto', 'circle-half-stroke', _('Auto'))] %}
   <form method="post" action="{{ url_for('main.set_theme') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="theme" value="{{ code }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><button class="link {{ 'on' if theme == code }}" title="{{ lbl }}" aria-label="{{ lbl }}"><i class="fa-solid fa-{{ icon }}"></i></button></form>{% endfor %}</span>
 </div>
-<footer class="foot">{{ _("FinSim · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement.") }}
+<footer class="foot">{{ _("Boursico · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement.") }}
   <br>{{ _("Logos fournis par") }} <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a>
   <br><a href="https://github.com/jmousqueton/FinSim" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> {{ _("Source") }}</a> - Copyright 2026{% if current_year > 2026 %}-{{ current_year }}{% endif %} Julien Mousqueton</footer>
 <script type="application/json" id="i18n">{{ js_i18n()|tojson }}</script>
