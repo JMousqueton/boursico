@@ -128,7 +128,7 @@ Aucune autre donnée : pas de position, contacts, photos, analytics, publicité.
 ## Avant de soumettre à la révision publique
 
 - [ ] Compte de démonstration pour les relecteurs (code fixe).
-- [ ] **Suppression de compte dans l'app** (règle Apple 5.1.1(v) : obligatoire pour toute app avec création de compte).
+- [x] **Suppression de compte dans l'app** (règle Apple 5.1.1(v)) : Profil → Supprimer mon compte, sur le site et dans l'app (`DELETE /api/v1/me`).
 - [ ] **Signalement / blocage** de contenu pour les noms affichés ou noms d'équipes (règle 1.2, contenu généré par les utilisateurs).
 - [ ] Source des cours : vérifier les conditions d'usage commercial de Yahoo Finance (`yfinance`) ou passer à un fournisseur sous licence.
 - [ ] `CONTACT_EMAIL` renseigné dans le `.env` du serveur (affiché sur /privacy).

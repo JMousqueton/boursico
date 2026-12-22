@@ -42,6 +42,14 @@
   <p class="muted small">{{ _("Connectez-vous ensuite sans email, avec Touch ID, Windows Hello ou une clé de sécurité.") }}</p>
 </div>
 </section>
+<section class="card danger-zone"><h2><i class="fa-solid fa-user-xmark"></i> {{ _("Supprimer mon compte") }}</h2>
+  <p class="muted small">{{ _("Supprime définitivement votre compte, votre portefeuille, vos ordres, vos alertes et vos appareils. Irréversible. Vos équipes et ligues passent à leur plus ancien membre.") }}</p>
+  <details><summary class="btn ghost down"><i class="fa-solid fa-trash"></i> {{ _("Supprimer mon compte") }}</summary>
+    <form method="post" action="{{ url_for('main.profile_delete') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ _("Saisissez votre adresse e-mail pour confirmer") }}<input type="email" name="confirm" placeholder="{{ g.user.email }}" autocomplete="off" required></label>
+      <button class="btn down"><i class="fa-solid fa-trash"></i> {{ _("Supprimer définitivement") }}</button>
+    </form></details></section>
 <section class="card"><h2><i class="fa-solid fa-medal"></i> {{ _("Mes badges") }} ({{ badges|length }}/{{ n_badges }})</h2>
   {% set mine = badges|map(attribute=0)|list %}
   <div class="badges">{% for k, icon, name, desc in all_badges %}<span class="bdg {{ '' if k in mine else 'off' }}" title="{{ _(desc) }}"><i class="fa-solid fa-{{ icon }}"></i> {{ _(name) }}</span>{% endfor %}</div></section>

@@ -3,7 +3,7 @@ import time
 from datetime import timedelta
 
 from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template,
-                   request, url_for)
+                   request, session, url_for)
 
 from . import features, game, hours
 from .i18n import t
@@ -444,6 +444,20 @@ def player(handle):
                            alloc=alloc, best=ranked[:3], worst=[p for p in ranked[::-1][:3] if p["pnl_pct"] < 0],
                            n_tx=db.execute("SELECT COUNT(*) FROM transactions WHERE user_id=?", (u["id"],)).fetchone()[0],
                            markets=MARKETS)
+
+
+@bp.post("/profile/delete")
+@login_required
+@limit("acct_delete", 5, 3600)
+def profile_delete():
+    check_csrf()
+    if (request.form.get("confirm") or "").strip().lower() != g.user["email"].lower():
+        flash(t("Saisissez votre adresse e-mail pour confirmer la suppression."), "error")
+        return redirect(url_for("main.profile"))
+    game.delete_account(get_db(), g.user["id"], client_ip())
+    session.clear()
+    flash(t("Votre compte et vos données ont été supprimés."), "success")
+    return redirect(url_for("main.index"))
 
 
 @bp.route("/profile", methods=["GET", "POST"])

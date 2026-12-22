@@ -87,6 +87,12 @@ final class AppState {
         clearSession()
     }
 
+    /// Suppression définitive du compte et de toutes ses données (exigée par l'App Store). `confirm` = e-mail du compte.
+    func deleteAccount(confirm: String) async throws {
+        let _: OkResponse = try await api.delete("/me", ["confirm": confirm])
+        clearSession()
+    }
+
     func clearSession() {
         biometricLock = false
         locked = false

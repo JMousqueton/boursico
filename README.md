@@ -107,7 +107,7 @@ sont ignorés (pas de CSRF) ; jetons hachés en base, valables 90 jours glissant
 
 | Domaine | Routes |
 |---|---|
-| Compte | `GET/PATCH /me`, `GET /health` |
+| Compte | `GET/PATCH /me`, `DELETE /me` (suppression définitive, `{"confirm": "<e-mail>"}`), `GET /health` |
 | Portefeuille | `GET /portfolio`, `GET /portfolio/history?range=` , `GET /stats`, `GET /badges` |
 | Marchés | `GET /assets?market=&q=&watchlist=1&held=1`, `GET /assets/<symbole>`, `GET /assets/<symbole>/history?range=&candles=1`, `POST /assets/<symbole>/watch` |
 | Ordres | `POST /orders`, `POST /orders/conditional` (take_profit, stop_loss, limit_buy), `POST /orders/queued`, `GET /orders/pending`, `POST /orders/<id>/cancel`, `DELETE /orders/<id>`, `GET /transactions`, `GET /transactions/<id>` |

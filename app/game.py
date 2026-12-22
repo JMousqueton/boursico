@@ -84,6 +84,26 @@ def notify(db, user_id, msg, url=None, _email=True, _push=None, **kw):
 
 
 # ------------------------------------------------------------------ joueurs
+def delete_account(db, user_id, ip=None):
+    """Supprime définitivement un compte et toutes ses données (cascade SQL). Les équipes et ligues dont le joueur est chef/propriétaire
+    passent au membre le plus ancien ; elles ne sont supprimées que s'il n'y a personne d'autre. Les journaux d'audit sont anonymisés."""
+    with tx(db):
+        u = db.execute("SELECT email FROM users WHERE id=?", (user_id,)).fetchone()
+        if not u:
+            return False
+        for tbl, col, members, key in (("teams", "leader_id", "team_members", "team_id"), ("leagues", "owner_id", "league_members", "league_id")):
+            for row in db.execute(f"SELECT id FROM {tbl} WHERE {col}=?", (user_id,)).fetchall():
+                nxt = db.execute(f"SELECT user_id FROM {members} WHERE {key}=? AND user_id<>? ORDER BY joined_at, user_id LIMIT 1",
+                                 (row["id"], user_id)).fetchone()
+                if nxt:
+                    db.execute(f"UPDATE {tbl} SET {col}=? WHERE id=?", (nxt["user_id"], row["id"]))
+        db.execute("DELETE FROM login_codes WHERE lower(email)=lower(?)", (u["email"],))
+        db.execute("UPDATE audit_log SET user_id=NULL, ip=NULL WHERE user_id=?", (user_id,))
+        db.execute("DELETE FROM users WHERE id=?", (user_id,))
+        audit(db, "account.deleted", None, None, None)  # sans IP ni identifiant : seule la trace de l'événement reste
+    return True
+
+
 def create_user(db, email):
     cash = float(get_setting(db, "starting_cash"))
     for _ in range(50):

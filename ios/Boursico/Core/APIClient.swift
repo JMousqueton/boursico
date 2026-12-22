@@ -33,8 +33,8 @@ final class APIClient {
     func patch<T: Decodable>(_ path: String, _ body: [String: Any]) async throws -> T {
         try await call("PATCH", path, query: [:], body: body)
     }
-    func delete<T: Decodable>(_ path: String) async throws -> T {
-        try await call("DELETE", path, query: [:], body: nil)
+    func delete<T: Decodable>(_ path: String, _ body: [String: Any]? = nil) async throws -> T {
+        try await call("DELETE", path, query: [:], body: body)
     }
 
     private func call<T: Decodable>(_ method: String, _ path: String, query: [String: String], body: [String: Any]?) async throws -> T {

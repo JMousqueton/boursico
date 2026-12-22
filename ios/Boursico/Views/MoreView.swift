@@ -256,6 +256,7 @@ struct ProfileView: View {
     @State private var zone = ""
     @State private var loaded = false
     @State private var error: String?
+    @State private var showDelete = false
     private let zones = [""] + TimeZone.knownTimeZoneIdentifiers.sorted()
 
     var body: some View {
@@ -280,6 +281,11 @@ struct ProfileView: View {
             }
             Section { Button(tr("Enregistrer", "Save")) { Task { await save() } } }
             Section { Button(tr("Se déconnecter", "Log out"), role: .destructive) { Task { await app.logout() } } }
+            Section {
+                Button(tr("Supprimer mon compte", "Delete my account"), role: .destructive) { showDelete = true }
+            } footer: {
+                Text(tr("Supprime définitivement votre compte et toutes vos données.", "Permanently deletes your account and all your data."))
+            }
             #if DEBUG
             Section("Debug") { LabeledContent("Serveur", value: Config.baseURL.absoluteString) }
             #endif
@@ -290,6 +296,7 @@ struct ProfileView: View {
             name = u.displayName ?? ""; isPublic = u.isPublic; notify = u.notifyEmail; zone = u.timezone ?? ""; loaded = true
         }
         .errorAlert($error)
+        .sheet(isPresented: $showDelete) { DeleteAccountSheet() }
     }
 
     private func setLock(_ on: Bool) async {
@@ -302,5 +309,46 @@ struct ProfileView: View {
             let u: User = try await APIClient.shared.patch("/me", ["display_name": name, "is_public": isPublic, "notify_email": notify, "timezone": zone])
             app.user = u; app.show(tr("Profil mis à jour", "Profile updated"))
         } catch { self.error = message(error) }
+    }
+}
+
+
+/// Confirmation de suppression de compte : il faut retaper l'adresse e-mail.
+struct DeleteAccountSheet: View {
+    @Environment(AppState.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var typed = ""
+    @State private var busy = false
+    @State private var error: String?
+    private var email: String { app.user?.email ?? "" }
+    private var matches: Bool { !email.isEmpty && typed.trimmingCharacters(in: .whitespaces).lowercased() == email.lowercased() }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(tr("Cette action est définitive. Votre portefeuille, vos ordres, vos alertes, vos appareils et votre classement seront supprimés. Vos équipes et ligues passent à leur plus ancien membre.",
+                            "This cannot be undone. Your portfolio, orders, alerts, devices and ranking will be deleted. Your teams and leagues pass to their longest-standing member."))
+                }
+                Section(tr("Saisissez \(email) pour confirmer", "Type \(email) to confirm")) {
+                    TextField(email, text: $typed).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.emailAddress)
+                }
+                Section {
+                    Button(role: .destructive) { Task { await delete() } } label: {
+                        HStack { if busy { ProgressView() }; Text(tr("Supprimer définitivement", "Delete permanently")) }.frame(maxWidth: .infinity)
+                    }.disabled(!matches || busy)
+                }
+            }
+            .navigationTitle(tr("Supprimer mon compte", "Delete my account"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Annuler", "Cancel")) { dismiss() } } }
+            .errorAlert($error)
+        }
+    }
+
+    private func delete() async {
+        busy = true; defer { busy = false }
+        do { try await app.deleteAccount(confirm: typed) }
+        catch { self.error = message(error) }
     }
 }

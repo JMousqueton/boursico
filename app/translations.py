@@ -1,5 +1,11 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Supprimer mon compte": "Delete my account",
+    "Supprime définitivement votre compte, votre portefeuille, vos ordres, vos alertes et vos appareils. Irréversible. Vos équipes et ligues passent à leur plus ancien membre.": "Permanently deletes your account, portfolio, orders, alerts and devices. This cannot be undone. Your teams and leagues pass to their longest-standing member.",
+    "Saisissez votre adresse e-mail pour confirmer": "Type your email address to confirm",
+    "Saisissez votre adresse e-mail pour confirmer la suppression.": "Type your email address to confirm the deletion.",
+    "Supprimer définitivement": "Delete permanently",
+    "Votre compte et vos données ont été supprimés.": "Your account and data have been deleted.",
     "Confidentialité": "Privacy",
     "Jeton d'appareil invalide.": "Invalid device token.",
     "Activer les notifications push": "Enable push notifications",

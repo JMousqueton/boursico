@@ -201,6 +201,17 @@ def me_update():
 
 
 # ------------------------------------------------------------------ portefeuille
+@bp.delete("/me")
+@auth_required
+@limit("api_delete", 5, 3600)
+def me_delete():
+    """Suppression définitive du compte (exigée par l'App Store). Il faut renvoyer l'adresse e-mail du compte pour confirmer."""
+    if str(body().get("confirm") or "").strip().lower() != g.user["email"].lower():
+        return err(t("Saisissez votre adresse e-mail pour confirmer la suppression."))
+    game.delete_account(get_db(), g.user["id"], client_ip())
+    return jsonify(ok=True)
+
+
 @bp.get("/portfolio")
 @auth_required
 def portfolio():
