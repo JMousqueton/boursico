@@ -7,3 +7,4 @@ requests>=2.31
 gunicorn>=22.0
 tzdata
 pywebpush>=2.0
+httpx[http2]>=0.27

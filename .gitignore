@@ -45,3 +45,6 @@ ios/build/
 ios/**/xcuserdata/
 ios/*.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcuserstate
+
+# Clés Apple (APNs)
+*.p8

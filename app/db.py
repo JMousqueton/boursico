@@ -28,6 +28,16 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   last_ok INTEGER
 );
 CREATE INDEX IF NOT EXISTS ix_push_user ON push_subscriptions(user_id);
+CREATE TABLE IF NOT EXISTS apns_devices (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,            -- jeton d'appareil APNs (hexadécimal)
+  env TEXT NOT NULL DEFAULT 'production', -- 'sandbox' (build Debug) ou 'production' (TestFlight / App Store)
+  lang TEXT NOT NULL DEFAULT 'fr',
+  created_at INTEGER NOT NULL,
+  last_ok INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_apns_user ON apns_devices(user_id);
 CREATE TABLE IF NOT EXISTS api_tokens (
   id INTEGER PRIMARY KEY,
   token_hash TEXT NOT NULL UNIQUE,       -- SHA-256 du jeton (le jeton en clair n'est jamais stocké)

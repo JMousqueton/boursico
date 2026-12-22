@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct BoursicoApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var app = AppState()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {

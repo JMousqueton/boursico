@@ -9,12 +9,16 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: H9Q849FY93
 targets:
   Boursico:
     type: application
     platform: iOS
     sources: [Boursico]
+    entitlements:
+      path: Boursico/Boursico.entitlements
+      properties:
+        aps-environment: development   # Xcode passe en "production" pour les builds TestFlight / App Store
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.boursico.ios

@@ -67,10 +67,96 @@ def apns_enabled():
     return bool(current_app.config.get("APNS_ENABLED"))
 
 
+# ------------------------------------------------------------------ envoi Apple (APNs, HTTP/2 + jeton JWT ES256)
+APNS_HOSTS = {"production": "api.push.apple.com", "sandbox": "api.sandbox.push.apple.com"}
+_apns_jwt = (0, "")  # (créé à, jeton) : Apple veut un jeton renouvelé toutes les 20 à 60 min
+_apns_lock = threading.Lock()
+
+
+def _b64(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def apns_token(cfg, now=None):
+    """Jeton d'authentification APNs (ES256, clé .p8), réutilisé 50 minutes."""
+    global _apns_jwt
+    now = int(now or time.time())
+    with _apns_lock:
+        if _apns_jwt[1] and now - _apns_jwt[0] < 3000:
+            return _apns_jwt[1]
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+        key = serialization.load_pem_private_key(Path(cfg["key_file"]).read_bytes(), password=None)
+        head = _b64(json.dumps({"alg": "ES256", "kid": cfg["key_id"]}, separators=(",", ":")).encode())
+        claims = _b64(json.dumps({"iss": cfg["team_id"], "iat": now}, separators=(",", ":")).encode())
+        r, s_ = decode_dss_signature(key.sign(f"{head}.{claims}".encode(), ec.ECDSA(hashes.SHA256())))
+        tok = f"{head}.{claims}.{_b64(r.to_bytes(32, 'big') + s_.to_bytes(32, 'big'))}"
+        _apns_jwt = (now, tok)
+        return tok
+
+
+def _send_apns(devs, payload, cfg, db_path):
+    """Envoie aux appareils iOS. Supprime les jetons que Apple déclare invalides (410, ou 400 BadDeviceToken / 403 non)."""
+    import httpx
+    dead = []
+    try:
+        tok = apns_token(cfg)
+    except Exception:  # noqa: BLE001 - clé illisible : on journalise, le jeu continue
+        log.exception("apns jwt")
+        return
+    headers = {"authorization": f"bearer {tok}", "apns-topic": cfg["bundle_id"], "apns-push-type": "alert",
+               "apns-priority": "10", "apns-expiration": str(int(time.time()) + 3600)}
+    clients = {}
+    try:
+        for d in devs:
+            host = cfg.get("host") or APNS_HOSTS.get(d["env"], APNS_HOSTS["production"])
+            c = clients.get(host)
+            if c is None:
+                c = clients[host] = httpx.Client(base_url=f"https://{host}", http2=True, timeout=10)
+            body = {"aps": {"alert": {"title": payload["title"], "body": payload["bodies"].get(d["lang"]) or payload["bodies"]["fr"]},
+                            "sound": "default", "thread-id": "boursico"}, "url": payload["url"]}
+            try:
+                r = c.post(f"/3/device/{d['token']}", headers=headers, json=body)
+            except Exception:  # noqa: BLE001
+                log.exception("apns")
+                continue
+            if r.status_code == 200:
+                continue
+            reason = ""
+            try:
+                reason = r.json().get("reason", "")
+            except ValueError:
+                pass
+            if r.status_code == 410 or reason in ("BadDeviceToken", "Unregistered", "DeviceTokenNotForTopic"):
+                dead.append(d["token"])
+            else:
+                log.warning("apns échoué (%s) : %s", r.status_code, reason)
+    finally:
+        for c in clients.values():
+            c.close()
+    if dead:
+        import sqlite3
+        try:
+            c = sqlite3.connect(db_path, timeout=10)
+            c.executemany("DELETE FROM apns_devices WHERE token=?", [(d,) for d in dead])
+            c.commit(); c.close()
+        except sqlite3.Error:
+            log.exception("nettoyage apns")
+
+
+def _apns_cfg():
+    c = current_app.config
+    return {"key_id": c["APNS_KEY_ID"], "team_id": c["APNS_TEAM_ID"], "key_file": c["APNS_KEY_FILE"],
+            "bundle_id": c["APNS_BUNDLE_ID"], "host": c.get("APNS_HOST") or ""}
+
+
 # ------------------------------------------------------------------ envoi
-def _send(subs, payload, subject, key, db_path):
+def _send(subs, payload, subject, key, db_path, devs=(), apns=None):
     """Thread d'envoi : n'utilise ni requête ni contexte Flask. Supprime les abonnements expirés."""
     from pywebpush import WebPushException, webpush
+    if devs and apns:
+        _send_apns(devs, payload, apns, db_path)
     dead = []
     for s in subs:
         body = json.dumps({"title": payload["title"], "url": payload["url"], "tag": payload["tag"],
@@ -99,16 +185,18 @@ def _send(subs, payload, subject, key, db_path):
 def notify_user(db, user_id, texts, url=None, wait=False):
     """Envoie une notification push à tous les appareils du joueur. texts = {"fr": ..., "en": ...}. Retourne le nombre d'appareils."""
     subs = [dict(r) for r in db.execute("SELECT endpoint,p256dh,auth,lang FROM push_subscriptions WHERE user_id=?", (user_id,))]
-    if not subs:
+    # Apple : jamais d'appel vers Apple si le compte Developer n'est pas configuré dans .env
+    devs = [dict(r) for r in db.execute("SELECT token,env,lang FROM apns_devices WHERE user_id=?", (user_id,))] if apns_enabled() else []
+    if not subs and not devs:
         return 0
-    key = vapid()[0]
+    key = vapid()[0] if subs else None
     payload = {"title": "Boursico", "url": url or "/notifications", "bodies": texts, "tag": f"bsc-{int(time.time() // 5)}"}
-    args = (subs, payload, _subject(), key, current_app.config["DATABASE"])
+    args = (subs, payload, _subject(), key, current_app.config["DATABASE"], devs, _apns_cfg() if devs else None)
     if wait:
         _send(*args)
     else:
         threading.Thread(target=_send, args=args, daemon=True).start()
-    return len(subs)
+    return len(subs) + len(devs)
 
 
 # ------------------------------------------------------------------ routes

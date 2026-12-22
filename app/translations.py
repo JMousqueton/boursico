@@ -1,5 +1,6 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Jeton d'appareil invalide.": "Invalid device token.",
     "Activer les notifications push": "Enable push notifications",
     "Désactiver les notifications push": "Disable push notifications",
     "Ce navigateur ne gère pas les notifications push.": "This browser does not support push notifications.",

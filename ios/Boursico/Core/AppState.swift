@@ -12,6 +12,7 @@ final class AppState {
     private var backgroundedAt: Date?
     private let tokenKey = "apiToken"
     private let api = APIClient.shared
+    static weak var current: AppState?
 
     var isAuthenticated: Bool { user != nil }
 
@@ -22,6 +23,7 @@ final class AppState {
     }
 
     init() {
+        AppState.current = self
         api.onUnauthorized = { [weak self] in self?.clearSession() }
         if let t = Keychain.get(tokenKey) { api.token = t; locked = biometricLock }
     }
@@ -29,7 +31,7 @@ final class AppState {
     /// Au lancement : vérifie le jeton enregistré.
     func restore() async {
         guard api.token != nil, !locked else { return }
-        do { user = try await api.get("/me") }
+        do { user = try await api.get("/me"); await enablePush() }
         catch let e as APIError where e.status == 401 { clearSession() }
         catch { /* hors-ligne : on garde le jeton et on réessaiera */ }
     }
@@ -43,6 +45,7 @@ final class AppState {
         Keychain.set(r.token, for: tokenKey)
         api.token = r.token
         user = r.user
+        Task { await enablePush() }
         // Première connexion par e-mail : proposer Face ID (une seule fois)
         if !biometricLock, Biometrics.available, !UserDefaults.standard.bool(forKey: "biometricAsked") { offerBiometric = true }
     }
@@ -79,6 +82,7 @@ final class AppState {
     }
 
     func logout() async {
+        await removePushToken()
         let _: OkResponse? = try? await api.post("/auth/logout")
         clearSession()
     }

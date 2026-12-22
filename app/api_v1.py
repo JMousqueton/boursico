@@ -142,6 +142,35 @@ def auth_logout():
     return jsonify(ok=True)
 
 
+@bp.post("/push/register")
+@auth_required
+@limit("api_push", 30, 600)
+def push_register():
+    """Enregistre l'appareil iOS pour les notifications Apple. Sans effet d'envoi tant que APNS_* n'est pas configuré dans .env."""
+    d = body()
+    tok = str(d.get("token") or "").strip().lower()
+    env = "sandbox" if d.get("env") == "sandbox" else "production"
+    if not re.fullmatch(r"[0-9a-f]{32,200}", tok):
+        return err(t("Jeton d'appareil invalide."))
+    db = get_db()
+    n = db.execute("SELECT COUNT(*) FROM apns_devices WHERE user_id=? AND token<>?", (g.user["id"], tok)).fetchone()[0]
+    if n >= 10:
+        return err(t("Trop d'appareils abonnés."))
+    db.execute("INSERT INTO apns_devices(user_id,token,env,lang,created_at) VALUES (?,?,?,?,?) "
+               "ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id, env=excluded.env, lang=excluded.lang",
+               (g.user["id"], tok, env, g.lang, int(time.time())))
+    from . import push
+    return jsonify(ok=True, active=push.apns_enabled())
+
+
+@bp.post("/push/unregister")
+@auth_required
+def push_unregister():
+    tok = str(body().get("token") or "").strip().lower()
+    get_db().execute("DELETE FROM apns_devices WHERE user_id=? AND token=?", (g.user["id"], tok))
+    return jsonify(ok=True)
+
+
 @bp.get("/me")
 @auth_required
 def me():
