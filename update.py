@@ -17,7 +17,7 @@ Usage :
 
 Redémarrage : service systemd s'il existe (sudo ajouté si vous n'êtes pas root), sinon « docker compose up -d --build »
 si le projet tourne sous Docker, sinon --restart-cmd. Contrôle de santé : $APP_URL/healthz (URL déduite de GUNICORN_BIND
-ou du port 5000 ; --url pour la forcer ; --no-health pour le désactiver).
+ou du port 8000 de gunicorn.conf.py ; --url pour la forcer ; --no-health pour le désactiver).
 """
 import argparse
 import gzip
@@ -177,9 +177,14 @@ def restart_service(service, custom):
 def health_url(env, forced):
     if forced or env.get("APP_URL"):
         base = (forced or env["APP_URL"]).rstrip("/")
+        if base.endswith("/healthz"):  # on tolère --url http://…/healthz
+            base = base[:-len("/healthz")]
     else:
-        bind = env.get("GUNICORN_BIND", "")
-        port = bind.rsplit(":", 1)[-1] if ":" in bind else env.get("PORT", "5000")
+        # même valeur par défaut que gunicorn.conf.py (127.0.0.1:8000) ; PORT sert au serveur de développement
+        bind = env.get("GUNICORN_BIND") or "127.0.0.1:8000"
+        port = bind.rsplit(":", 1)[-1]
+        if not port.isdigit():  # socket unix : pas de port TCP à interroger, on retombe sur le port par défaut
+            port = env.get("PORT", "8000")
         base = f"http://127.0.0.1:{port}"
     return base + "/healthz"
 
@@ -215,7 +220,7 @@ def main():
     ap.add_argument("--force-pip", action="store_true", help="réinstalle les dépendances quoi qu'il arrive")
     ap.add_argument("--no-backup", action="store_true", help="ne sauvegarde pas la base avant la mise à jour")
     ap.add_argument("--no-health", action="store_true", help="pas de contrôle de santé ni de retour arrière après le redémarrage")
-    ap.add_argument("--url", help="URL de base pour le contrôle de santé (défaut : déduite de GUNICORN_BIND, sinon http://127.0.0.1:5000)")
+    ap.add_argument("--url", help="URL de base pour le contrôle de santé (défaut : déduite de GUNICORN_BIND, sinon http://127.0.0.1:8000)")
     ap.add_argument("--log", default=os.environ.get("LOG"), help="fichier de journal (aussi via la variable LOG)")
     a = ap.parse_args()
     LOG_FILE = a.log if a.log and a.log.upper() not in ("FALSE", "0", "NO") else None

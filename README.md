@@ -93,7 +93,7 @@ Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/te
 5. avec `--restart` : redémarrage du service (systemd `finsim` par défaut, `--service NOM`, sinon `docker compose up -d --build`, ou `--restart-cmd "…"` ; `sudo` ajouté automatiquement hors root), puis contrôle de `/healthz` ;
 6. si l'application ne répond pas après la mise à jour, **retour automatique** au commit précédent (`git reset --hard`, dépendances, redémarrage).
 
-Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:5000`). Les migrations de la base sont appliquées automatiquement au démarrage.
+Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:8000`, comme `gunicorn.conf.py`). Les migrations de la base sont appliquées automatiquement au démarrage.
 
 ## Application iOS
 
