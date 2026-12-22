@@ -71,6 +71,9 @@ struct Asset: Codable, Identifiable, Hashable {
     let watched: Bool?
 }
 struct AssetList: Codable { let items: [Asset]; let markets: [String] }
+struct RemoteAsset: Codable, Identifiable { let symbol: String; let name: String; let market: String; let marketLabel: String?; var id: String { symbol } }
+struct RemoteAssetList: Codable { let results: [RemoteAsset] }
+struct AddedAsset: Codable { let symbol: String }
 
 struct PositionLite: Codable { let quantity: Double; let avgCostEur: Double }
 struct PendingOrder: Codable, Identifiable {

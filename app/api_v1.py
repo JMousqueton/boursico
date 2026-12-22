@@ -389,6 +389,33 @@ def assets():
                            "watched": r["id"] in watched} for r in rows], markets=list(MARKETS))
 
 
+@bp.get("/assets/search")
+@auth_required
+@limit("api_search", 60, 60)
+def assets_search():
+    """Actifs du fournisseur pas encore au catalogue (le catalogue local se cherche via GET /assets?q=)."""
+    from .market import MARKETS as market_names
+    from .views import _provider_search
+    q = (request.args.get("q") or "").strip()[:40]
+    if len(q) < 2:
+        return jsonify(results=[])
+    db = get_db()
+    have = {r["symbol"] for r in db.execute("SELECT symbol FROM assets")}
+    return jsonify(results=[{**r, "market_label": t(market_names[r["market"]])} for r in _provider_search(q)
+                            if r["symbol"] not in have and r["market"] in MARKETS][:8])
+
+
+@bp.post("/assets/add")
+@auth_required
+@limit("api_addasset", 20, 3600)
+def assets_add():
+    from .views import add_asset
+    sym, e = add_asset(get_db(), (request.get_json(silent=True) or {}).get("symbol"), g.user["id"])
+    if e:
+        return err(e)
+    return jsonify(symbol=sym)
+
+
 def _asset_or_404(db, symbol):
     return db.execute("SELECT * FROM assets WHERE symbol=? AND enabled=1", (symbol,)).fetchone()
 

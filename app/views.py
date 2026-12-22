@@ -592,6 +592,22 @@ def api_asset_history(symbol):
 _search_cache = {}
 
 
+def _provider_search(q):
+    """Recherche chez le fournisseur de cours (mise en cache 5 min)."""
+    key = q.lower()
+    hit = _search_cache.get(key)
+    if not hit or hit[0] < time.time() - 300:
+        try:
+            hit = (time.time(), mk.provider_for(current_app).search(q))
+        except Exception as e:  # noqa: BLE001
+            current_app.logger.warning("search %s: %s", q, e)
+            hit = (time.time() - 240, [])
+        if len(_search_cache) > 500:
+            _search_cache.clear()
+        _search_cache[key] = hit
+    return hit[1]
+
+
 @bp.get("/api/search")
 @login_required
 @limit("search", 90, 60)
@@ -605,17 +621,7 @@ def api_search():
            for r in db.execute("SELECT symbol,name,market FROM assets WHERE enabled=1 AND (symbol LIKE ? OR name LIKE ?) "
                                "ORDER BY (symbol LIKE ?) DESC, name LIMIT 6", (like, like, q + "%"))]
     if len(q) >= 2:
-        key = q.lower()
-        hit = _search_cache.get(key)
-        if not hit or hit[0] < time.time() - 300:
-            try:
-                hit = (time.time(), mk.provider_for(current_app).search(q))
-            except Exception as e:  # noqa: BLE001
-                current_app.logger.warning("search %s: %s", q, e)
-                hit = (time.time() - 240, [])
-            if len(_search_cache) > 500:
-                _search_cache.clear()
-            _search_cache[key] = hit
+        hit = (0, _provider_search(q))
         have = {o["symbol"] for o in out} | {r["symbol"] for r in db.execute("SELECT symbol FROM assets")}
         out += [{**r, "known": False} for r in hit[1] if r["symbol"] not in have][:6]
     for o in out:
@@ -624,17 +630,13 @@ def api_search():
     return jsonify(results=out)
 
 
-@bp.post("/api/asset/add")
-@login_required
-@limit("addasset", 20, 3600)
-def api_asset_add():
-    check_csrf()
-    sym = ((request.get_json(silent=True) or {}).get("symbol") or "").strip().upper()
-    db = get_db()
+def add_asset(db, sym, uid):
+    """Ajoute un actif trouvé chez le fournisseur. Renvoie (symbole, None) ou (None, message d'erreur)."""
+    sym = (sym or "").strip().upper()
     if db.execute("SELECT 1 FROM assets WHERE symbol=?", (sym,)).fetchone():
-        return jsonify(url=url_for("main.asset", symbol=sym))
+        return sym, None
     if db.execute("SELECT COUNT(*) FROM assets").fetchone()[0] >= 500:
-        return jsonify(error=t("Limite d'actifs atteinte.")), 400
+        return None, t("Limite d'actifs atteinte.")
     prov = mk.provider_for(current_app)
     try:  # on revalide côté serveur : le client ne décide pas du marché
         found = next((r for r in prov.search(sym) if r["symbol"] == sym), None)
@@ -643,15 +645,26 @@ def api_asset_add():
         current_app.logger.warning("add asset %s: %s", sym, e)
         found = info = None
     if not found or not info:
-        return jsonify(error=t("Actif introuvable ou non supporté.")), 400
+        return None, t("Actif introuvable ou non supporté.")
     cur = db.execute("INSERT INTO assets(symbol,name,market,kind,currency) VALUES (?,?,?,?,?)",
                      (sym, found["name"], found["market"], "crypto" if found["market"] == "CRYPTO" else "stock",
                       info["currency"]))
     mk.update_prices(db, prov, only_ids={cur.lastrowid})
     if not db.execute("SELECT last_price_eur FROM assets WHERE id=?", (cur.lastrowid,)).fetchone()[0]:
         db.execute("DELETE FROM assets WHERE id=?", (cur.lastrowid,))
-        return jsonify(error=t("Cours indisponible pour cet actif.")), 400
-    audit(db, "asset.added", g.user["id"], client_ip(), sym)
+        return None, t("Cours indisponible pour cet actif.")
+    audit(db, "asset.added", uid, client_ip(), sym)
+    return sym, None
+
+
+@bp.post("/api/asset/add")
+@login_required
+@limit("addasset", 20, 3600)
+def api_asset_add():
+    check_csrf()
+    sym, e = add_asset(get_db(), (request.get_json(silent=True) or {}).get("symbol"), g.user["id"])
+    if e:
+        return jsonify(error=e), 400
     return jsonify(url=url_for("main.asset", symbol=sym))
 
 
