@@ -14,11 +14,29 @@ open Boursico.xcodeproj
 * **Release** : le serveur est `https://boursico.app` (voir `Core/Config.swift`).
 * Le jeton d'API est stocké dans le trousseau (Keychain), jamais dans les préférences.
 
+## Notifications Apple et Face ID
+
+* Après connexion, l'app demande l'autorisation de notifier et envoie son jeton à `POST /api/v1/push/register` (supprimé à la déconnexion). Les builds Debug passent par le serveur Apple *sandbox*, les builds TestFlight/App Store par la production. Le serveur n'envoie rien tant que `APNS_*` n'est pas renseigné (voir le README principal).
+* Face ID / Touch ID : proposé après la première connexion par e-mail, activable dans Profil ; re-verrouillage après 30 s en arrière-plan.
+
 ## TestFlight
 
-1. Dans Xcode, onglet *Signing & Capabilities* : choisir votre équipe (compte Apple Developer) ; l'identifiant est `app.boursico.ios` (à adapter dans `project.yml`).
-2. *Product → Archive*, puis *Distribute App → App Store Connect*.
-3. Dans App Store Connect : créer l'app, ajouter des testeurs internes ou externes dans TestFlight.
+Prérequis : un compte Apple Developer actif (équipe `DEVELOPMENT_TEAM` dans `project.yml`), le compte connecté dans Xcode (*Settings → Accounts*) et l'app créée dans App Store Connect (bundle id `app.boursico.ios`). Signature automatique.
+
+```bash
+cd ios && xcodegen generate
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin:$PATH      # rsync d'Apple en premier (celui de Homebrew fait échouer l'export : « Copy failed »)
+xcodebuild -project Boursico.xcodeproj -scheme Boursico -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/Boursico.xcarchive -allowProvisioningUpdates archive
+xcodebuild -exportArchive -archivePath build/Boursico.xcarchive -exportOptionsPlist ExportOptions.plist \
+  -exportPath build/export -allowProvisioningUpdates
+```
+
+`ExportOptions.plist` : `method` = `app-store-connect`, `destination` = `upload`, `teamID`, `signingStyle` = `automatic`. L'export envoie directement le build à App Store Connect ; il apparaît ensuite dans *TestFlight* après traitement (10 à 30 min). Ajoutez-vous comme testeur interne (pas de revue Apple), puis installez depuis l'app TestFlight.
+
+* **Chaque envoi doit avoir un numéro de build supérieur** : incrémentez `CURRENT_PROJECT_VERSION` dans `project.yml` (et `MARKETING_VERSION` pour une nouvelle version).
+* L'iPad exige les quatre orientations (déjà configurées) ; sans cela Apple refuse le build (« Invalid bundle »).
+* Derrière un proxy qui intercepte le TLS (Zscaler), l'envoi peut échouer sur les certificats : installez le certificat du proxy dans le trousseau Système.
 
 ## Structure
 

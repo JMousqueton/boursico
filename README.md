@@ -95,6 +95,10 @@ Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/te
 
 Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:5000`). Les migrations de la base sont appliquées automatiquement au démarrage.
 
+## Application iOS
+
+Application native SwiftUI (iOS 17+) dans [`ios/`](ios/) : portefeuille, marchés et graphiques, ordres (au marché, stop-loss, take-profit, limite, « à l'ouverture »), alertes, classement, équipes, défis, statistiques, notifications, Face ID et notifications push. Elle utilise l'API `/api/v1` (section suivante). Build, lancement et publication TestFlight : voir [`ios/README.md`](ios/README.md).
+
 ## API mobile (`/api/v1`)
 
 JSON, pour l'application iOS. Authentification par jeton : `POST /api/v1/auth/code {email}` (renvoie `request_id`, envoie le code à 8 chiffres),
