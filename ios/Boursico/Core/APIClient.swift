@@ -51,6 +51,8 @@ final class APIClient {
         }
         let (data, resp): (Data, URLResponse)
         do { (data, resp) = try await session.data(for: req) }
+        catch let e as URLError where e.code == .cancelled { throw CancellationError() }
+        catch is CancellationError { throw CancellationError() }
         catch { throw APIError(message: tr("Connexion au serveur impossible.", "Cannot reach the server."), status: 0) }
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
