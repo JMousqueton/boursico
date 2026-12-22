@@ -42,6 +42,7 @@ class Config:
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
     SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
     MAIL_FROM = os.environ.get("MAIL_FROM", "Boursico <no-reply@localhost>")
+    EMAIL_BRANDED = os.environ.get("EMAIL_BRANDED", "0").strip() == "1"   # emails HTML avec bannière et liens vers BASE_URL
     # LOCALMODE=yes : poste de dev derrière un proxy TLS (Zscaler) -> certificats non vérifiés pour les cours,
     # et les emails (codes de connexion) sont écrits dans ./tmp/magic_links.log au lieu d'être envoyés par email.
     LOCALMODE = os.environ.get("LOCALMODE", "no").strip().lower() in ("yes", "y", "true", "1")

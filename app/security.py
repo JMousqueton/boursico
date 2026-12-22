@@ -188,7 +188,11 @@ def send_email(to: str, subject: str, body: str, html: str | None = None):
     msg["Message-ID"] = make_msgid(domain=sender_domain)
     msg["Date"] = formatdate(localtime=True)
     msg.set_content(body)
-    msg.add_alternative(html or branded_html(subject, body), subtype="html")
+    # Le modèle de marque contient des liens et une image vers BASE_URL : à activer quand le domaine est bien accepté
+    if not html and cfg["EMAIL_BRANDED"]:
+        html = branded_html(subject, body)
+    if html:
+        msg.add_alternative(html, subtype="html")
     with smtplib.SMTP(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=20) as s:
         if cfg["SMTP_STARTTLS"]:
             s.starttls()
