@@ -34,7 +34,7 @@ struct OrdersView: View {
                         LogoView(symbol: o.symbol, size: 32)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(autoKindName(o.kind)) · \(o.symbol)").font(.headline)
-                            Text("\(tr("Seuil", "Trigger")) \(eurAuto(o.triggerPriceEur))" + (o.percent.map { " · \($0) %" } ?? "") + (o.quantity.map { " · \(qty($0))" } ?? ""))
+                            Text(autoDetail(o))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -110,4 +110,12 @@ struct OrderDetailView: View {
         .task { do { d = try await APIClient.shared.get("/transactions/\(id)") } catch { self.error = message(error) } }
         .errorAlert($error)
     }
+}
+
+/// Détail d'un ordre automatique : les ordres « à l'ouverture » n'ont ni seuil ni pourcentage (ils s'exécutent au premier cours).
+func autoDetail(_ o: AutoOrder) -> String {
+    if o.kind == "queued_buy" || o.kind == "queued_sell" {
+        return tr("Au premier cours de l'ouverture", "At the opening price") + (o.quantity.map { " · \(qty($0))" } ?? "")
+    }
+    return "\(tr("Seuil", "Trigger")) \(eurAuto(o.triggerPriceEur))" + (o.percent.map { " · \($0) %" } ?? "") + (o.quantity.map { " · \(qty($0))" } ?? "")
 }
