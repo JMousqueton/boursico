@@ -10,12 +10,13 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, r
 from webauthn import (generate_authentication_options, generate_registration_options, options_to_json,
                       verify_authentication_response, verify_registration_response)
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
-from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, PublicKeyCredentialDescriptor,
-                                      ResidentKeyRequirement, UserVerificationRequirement)
+from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, ResidentKeyRequirement,
+                                      UserVerificationRequirement)
 
 from . import game
 from .i18n import t
 from .db import audit, get_db, get_setting
+from .translations import EN
 from .security import (check_csrf, client_ip, limit, login_required, login_user, rate_limited, send_email)
 
 bp = Blueprint("auth", __name__)
@@ -23,6 +24,10 @@ EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 CODE_TTL = 15 * 60
 CODE_DIGITS = 8
 CODE_ATTEMPTS = 5
+MAIL_SUBJECT = "Votre code de connexion Boursico"
+MAIL_BODY = ("Bonjour,\n\nVotre code de connexion : {code}\n\nIl est valable 15 minutes et ne peut servir qu'une fois. "
+             "Ne le communiquez à personne.\n\n"
+             "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.")
 
 
 def _hash(t):
@@ -79,10 +84,10 @@ def _send_code(email, rid):
     now = int(time.time())
     db.execute("INSERT INTO login_codes(request_hash,code_hash,email,created_at,expires_at,ip) VALUES (?,?,?,?,?,?)",
                (_hash(rid), _code_hash(rid, code), email, now, now + CODE_TTL, client_ip()))
-    send_email(email, t("Votre code de connexion Boursico"),
-               t("Bonjour,\n\nVotre code de connexion : {code}\n\nIl est valable 15 minutes et ne peut servir qu'une fois. "
-                 "Ne le communiquez à personne.\n\n"
-                 "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.", code=f"{code[:4]} {code[4:]}"))
+    # Email bilingue (français puis anglais), quelle que soit la langue du navigateur
+    shown = f"{code[:4]} {code[4:]}"
+    send_email(email, f"{MAIL_SUBJECT} / {EN[MAIL_SUBJECT]}",
+               f"{MAIL_BODY.format(code=shown)}\n\n---\n\n{EN[MAIL_BODY].format(code=shown)}")
 
 
 def _consume_code(db, rid, code, now):
@@ -151,12 +156,12 @@ def _cfg():
 def pk_reg_options():
     check_csrf()
     rp_id, _ = _cfg()
-    existing = get_db().execute("SELECT credential_id FROM credentials WHERE user_id=?", (g.user["id"],)).fetchall()
+    if get_db().execute("SELECT 1 FROM credentials WHERE user_id=?", (g.user["id"],)).fetchone():
+        return jsonify(error=t("Passkey déjà enregistrée.")), 409   # une seule passkey par compte
     opts = generate_registration_options(
         rp_id=rp_id, rp_name=current_app.config["RP_NAME"],
         user_id=str(g.user["id"]).encode(), user_name=g.user["email"],
         user_display_name=f"User#{g.user['handle']}",
-        exclude_credentials=[PublicKeyCredentialDescriptor(id=r["credential_id"]) for r in existing],
         authenticator_selection=AuthenticatorSelectionCriteria(
             resident_key=ResidentKeyRequirement.REQUIRED, user_verification=UserVerificationRequirement.PREFERRED))
     session["pk_reg_challenge"] = bytes_to_base64url(opts.challenge)

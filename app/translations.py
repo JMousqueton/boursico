@@ -263,6 +263,7 @@ EN = {
     "Aucune passkey.": "No passkeys.", "Ajouter une passkey": "Add a passkey", "Nom (ex. MacBook)": "Name (e.g. MacBook)",
     "Connectez-vous ensuite sans email, avec Touch ID, Windows Hello ou une clé de sécurité.":
         "Then log in without email, using Touch ID, Windows Hello or a security key.",
+    "Pour en ajouter une autre, supprimez d'abord celle-ci.": "To add another one, delete this one first.",
     "ajoutée": "added", "Passkey supprimée.": "Passkey deleted.",
     "Session expirée": "Session expired", "Vérification de la passkey impossible.": "Could not verify the passkey.",
     "Passkey déjà enregistrée.": "Passkey already registered.", "Passkey non reconnue.": "Passkey not recognised.",

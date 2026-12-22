@@ -26,8 +26,9 @@
     <form method="post" action="{{ url_for('auth.pk_delete', cid=c.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link down" title="{{ _("Supprimer") }}"><i class="fa-solid fa-trash"></i></button></form></li>
   {% else %}<li class="muted">{{ _("Aucune passkey.") }}</li>{% endfor %}
   </ul>
-  <input id="pk-name" placeholder="{{ _("Nom (ex. MacBook)") }}" maxlength="40">
-  <button class="btn ghost" id="pk-add" hidden><i class="fa-solid fa-plus"></i> {{ _("Ajouter une passkey") }}</button>
+  {% if creds %}<p class="muted small">{{ _("Pour en ajouter une autre, supprimez d'abord celle-ci.") }}</p>
+  {% else %}<input id="pk-name" placeholder="{{ _("Nom (ex. MacBook)") }}" maxlength="40">
+  <button class="btn ghost" id="pk-add" hidden><i class="fa-solid fa-plus"></i> {{ _("Ajouter une passkey") }}</button>{% endif %}
   <p class="flash error" id="pk-error" hidden></p>
   <p class="muted small">{{ _("Connectez-vous ensuite sans email, avec Touch ID, Windows Hello ou une clé de sécurité.") }}</p>
 </div>
