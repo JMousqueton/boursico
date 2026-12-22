@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf_token() }}">
 <title>{% block title %}{{ _("Boursico") }}{% endblock %} · Boursico</title>
+{% set _desc = _("Simulateur boursier gratuit : actions françaises, américaines, allemandes, britanniques et cryptos, sans argent réel. Classement, équipes et défis hebdomadaires.") %}
+{% set _img = config.BASE_URL ~ url_for('static', filename='img/og.jpg') %}
+<meta name="description" content="{{ _desc }}">
+<link rel="canonical" href="{{ config.BASE_URL }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boursico">
+<meta property="og:title" content="{% block ogtitle %}Boursico — {{ _("Investissez sans risque. Battez le marché.") }}{% endblock %}">
+<meta property="og:description" content="{{ _desc }}">
+<meta property="og:url" content="{{ config.BASE_URL }}{{ request.path }}">
+<meta property="og:locale" content="{{ 'fr_FR' if g.lang == 'fr' else 'en_US' }}">
+<meta property="og:image" content="{{ _img }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boursico — Invest without risk. Beat the market.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boursico — {{ _("Investissez sans risque. Battez le marché.") }}">
+<meta name="twitter:description" content="{{ _desc }}">
+<meta name="twitter:image" content="{{ _img }}">
 <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fa/css/all.min.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">

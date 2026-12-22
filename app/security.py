@@ -131,6 +131,43 @@ def add_security_headers(resp):
 
 
 # ---------------------------------------------------------------- Email
+def branded_html(subject: str, body: str) -> str:
+    """Version HTML de marque d'un email texte : bannière, paragraphes, lien en bouton (styles en ligne, 600 px)."""
+    import re
+    from html import escape
+    base = current_app.config["BASE_URL"]
+    img = f"{base}/static/img/og.jpg"
+    blocks = []
+
+    def text_block(lines):
+        if lines:
+            txt = "<br>".join(escape(ln) for ln in lines)
+            txt = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" style="color:#6366f1">\1</a>', txt)
+            blocks.append(f'<p style="margin:0 0 16px;line-height:1.55">{txt}</p>')
+
+    for para in re.split(r"\n\s*\n", body.strip()):
+        buf = []
+        for ln in (x for x in para.strip().splitlines() if x.strip()):
+            if re.fullmatch(r"https?://\S+", ln.strip()):  # un lien seul sur sa ligne devient un bouton
+                text_block(buf); buf = []
+                u = escape(ln.strip(), quote=True)
+                blocks.append(f'<p style="margin:24px 0 8px;text-align:center"><a href="{u}" style="display:inline-block;background:#6366f1;color:#fff;'
+                              f'text-decoration:none;font-weight:600;padding:12px 28px;border-radius:10px">{escape(t("Ouvrir Boursico"))}</a></p>'
+                              f'<p style="margin:0 0 16px;font-size:12px;color:#8a93b2;word-break:break-all;text-align:center">{u}</p>')
+            else:
+                buf.append(ln)
+        text_block(buf)
+    foot = escape(t("Boursico · jeu de simulation boursière — aucun argent réel, aucun conseil en investissement."))
+    return (f'<!doctype html><html><body style="margin:0;padding:0;background:#f2f4fa;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2240">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4fa"><tr><td align="center" style="padding:16px">'
+            f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:14px;overflow:hidden">'
+            f'<tr><td><a href="{escape(base, quote=True)}"><img src="{escape(img, quote=True)}" width="600" alt="Boursico — Invest without risk. Beat the market." '
+            f'style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>'
+            f'<tr><td style="padding:24px 28px 8px;font-size:15px"><h1 style="margin:0 0 16px;font-size:18px">{escape(subject)}</h1>{"".join(blocks)}</td></tr>'
+            f'<tr><td style="padding:16px 28px 24px;font-size:12px;color:#8a93b2;border-top:1px solid #e3e7f3">{foot}</td></tr>'
+            f'</table></td></tr></table></body></html>')
+
+
 def send_email(to: str, subject: str, body: str, html: str | None = None):
     cfg = current_app.config
     if cfg["LOCALMODE"]:
@@ -151,8 +188,7 @@ def send_email(to: str, subject: str, body: str, html: str | None = None):
     msg["Message-ID"] = make_msgid(domain=sender_domain)
     msg["Date"] = formatdate(localtime=True)
     msg.set_content(body)
-    if html:
-        msg.add_alternative(html, subtype="html")
+    msg.add_alternative(html or branded_html(subject, body), subtype="html")
     with smtplib.SMTP(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=20) as s:
         if cfg["SMTP_STARTTLS"]:
             s.starttls()

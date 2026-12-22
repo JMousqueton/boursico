@@ -1,5 +1,8 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Investissez sans risque. Battez le marché.": "Invest without risk. Beat the market.",
+    "Simulateur boursier gratuit : actions françaises, américaines, allemandes, britanniques et cryptos, sans argent réel. Classement, équipes et défis hebdomadaires.": "Free stock market simulator: French, US, German and UK stocks plus crypto, with no real money. Leaderboard, teams and weekly challenges.",
+    "Ouvrir Boursico": "Open Boursico",
     "Les ordres automatiques, alertes et dividendes sont aussi envoyés par email (désactivable dans votre profil).": "Automatic orders, alerts and dividends are also sent by email (can be turned off in your profile).",
     "Fermer": "Close",
     "Ordre n°{id} exécuté : achat de {q} {s} à {p} € (frais {f} €).": "Order #{id} executed: bought {q} {s} at €{p} (fees €{f}).",
