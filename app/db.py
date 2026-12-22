@@ -17,13 +17,15 @@ CREATE TABLE IF NOT EXISTS users (
   created_at INTEGER NOT NULL,
   last_login INTEGER
 );
-CREATE TABLE IF NOT EXISTS magic_tokens (
+CREATE TABLE IF NOT EXISTS login_codes (
   id INTEGER PRIMARY KEY,
-  token_hash TEXT NOT NULL UNIQUE,
+  request_hash TEXT NOT NULL UNIQUE,
+  code_hash TEXT NOT NULL,
   email TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL,
   used_at INTEGER,
+  attempts INTEGER NOT NULL DEFAULT 0,
   ip TEXT
 );
 CREATE TABLE IF NOT EXISTS credentials (

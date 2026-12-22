@@ -43,7 +43,7 @@ class Config:
     SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
     MAIL_FROM = os.environ.get("MAIL_FROM", "Boursico <no-reply@localhost>")
     # LOCALMODE=yes : poste de dev derrière un proxy TLS (Zscaler) -> certificats non vérifiés pour les cours,
-    # et les liens magic link sont écrits dans ./tmp/magic_links.log au lieu d'être envoyés par email.
+    # et les emails (codes de connexion) sont écrits dans ./tmp/magic_links.log au lieu d'être envoyés par email.
     LOCALMODE = os.environ.get("LOCALMODE", "no").strip().lower() in ("yes", "y", "true", "1")
     BACKUP_DIR = str((ROOT / os.environ.get("BACKUP_DIR", "backups")).resolve())
     BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14") or 14)       # nombre de sauvegardes conservées

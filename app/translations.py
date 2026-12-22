@@ -239,24 +239,22 @@ EN = {
     "Quotidien": "Daily", "En direct": "Live",
     "Classement du {d}.": "Leaderboard of {d}.", "Le premier classement sera publié ce soir.": "The first leaderboard will be published tonight.",
     # --- connexion
-    "Adresse email": "Email address", "Recevoir un lien de connexion": "Send me a login link",
-    "Pas de mot de passe : un lien à usage unique vous est envoyé. Le compte est créé à la première connexion.":
-        "No password: we email you a one-time link. Your account is created on first login.",
+    "Adresse email": "Email address", "Recevoir un code de connexion": "Send me a login code",
+    "Pas de mot de passe : un code à usage unique vous est envoyé. Le compte est créé à la première connexion.":
+        "No password: we email you a one-time code. Your account is created on first login.",
     "Se connecter avec une passkey": "Log in with a passkey", "vous@exemple.com": "you@example.com",
-    "Vérifiez vos emails": "Check your email", "Email envoyé": "Email sent",
-    "Si l'adresse {email} peut se connecter, un lien vient d'être envoyé. Il est valable 15 minutes.":
-        "If {email} can log in, a link has just been sent. It is valid for 15 minutes.",
-    "Confirmer la connexion": "Confirm login",
-    "Cliquez sur le bouton pour finaliser votre connexion sur cet appareil.": "Click the button to complete your login on this device.",
-    "Me connecter": "Log me in", "Lien invalide": "Invalid link", "Ce lien est expiré ou a déjà été utilisé.": "This link has expired or was already used.",
-    "Nouveau lien": "New link",
+    "Vérifiez vos emails": "Check your email",
+    "Si l'adresse {email} peut se connecter, un code vient d'être envoyé. Il est valable 15 minutes.":
+        "If {email} can log in, a code has just been sent. It is valid for 15 minutes.",
+    "Me connecter": "Log me in", "Code de connexion": "Login code",
+    "Demander un nouveau code": "Request a new code",
     "Adresse email invalide.": "Invalid email address.",
-    "Lien invalide ou expiré. Demandez-en un nouveau.": "Invalid or expired link. Please request a new one.",
+    "Code invalide ou expiré. Vérifiez-le ou demandez-en un nouveau.": "Invalid or expired code. Check it or request a new one.",
     "Bienvenue ! Pensez à ajouter une passkey dans votre profil.": "Welcome! Consider adding a passkey in your profile.",
     "Connectez-vous pour continuer.": "Log in to continue.",
-    "Votre lien de connexion Boursico": "Your Boursico login link",
-    "Bonjour,\n\nCliquez sur ce lien pour vous connecter (valable 15 minutes, usage unique) :\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.":
-        "Hello,\n\nClick this link to log in (valid for 15 minutes, single use):\n{link}\n\nIf you did not request this, please ignore this message.",
+    "Votre code de connexion Boursico": "Your Boursico login code",
+    "Bonjour,\n\nVotre code de connexion : {code}\n\nIl est valable 15 minutes et ne peut servir qu'une fois. Ne le communiquez à personne.\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.":
+        "Hello,\n\nYour login code: {code}\n\nIt is valid for 15 minutes and can only be used once. Do not share it with anyone.\n\nIf you did not request this, please ignore this message.",
     # passkeys / profil
     "Mon profil": "My profile", "Visibilité": "Visibility", "Affiché publiquement :": "Displayed publicly:",
     "Pseudo public": "Public nickname", "ex. WolfOfParis": "e.g. WolfOfParis",
@@ -378,8 +376,8 @@ EN = {
     "Si vous choisissez un pseudo et passez en profil public, vous apparaissez sous ce pseudo et votre courbe et vos performances sont visibles.":
         "If you choose a nickname and make your profile public, you appear under that nickname and your curve and performance are visible.",
     "Votre adresse email n'est jamais affichée aux autres joueurs.": "Your email address is never shown to other players.",
-    "Pas de mot de passe : un lien de connexion à usage unique (valable 15 minutes) vous est envoyé par email ; il faut cliquer sur un bouton pour le valider.":
-        "No password: a single-use login link (valid for 15 minutes) is emailed to you; you must click a button to confirm it.",
+    "Pas de mot de passe : un code de connexion à usage unique (valable 15 minutes) vous est envoyé par email ; saisissez-le dans le navigateur où vous l'avez demandé.":
+        "No password: a single-use login code (valid for 15 minutes) is emailed to you; enter it in the browser where you requested it.",
     "Une fois connecté, vous pouvez enregistrer une passkey (Touch ID, Windows Hello, clé de sécurité) pour vous connecter ensuite sans email.":
         "Once logged in, you can register a passkey (Touch ID, Windows Hello, security key) to log in without email afterwards.",
     "Connexion": "Log in",

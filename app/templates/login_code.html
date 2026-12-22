@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ _("Code de connexion") }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1><i class="fa-solid fa-envelope-circle-check"></i> {{ _("Vérifiez vos emails") }}</h1>
+  <p>{{ _("Si l'adresse {email} peut se connecter, un code vient d'être envoyé. Il est valable 15 minutes.", email=email) }}</p>
+  <form method="post" action="{{ url_for('auth.login_code') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="code">{{ _("Code de connexion") }}</label>
+    <input id="code" name="code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required placeholder="1234 5678" autofocus>
+    <button class="btn block"><i class="fa-solid fa-check"></i> {{ _("Me connecter") }}</button>
+  </form>
+  <a class="btn ghost block" href="{{ url_for('auth.login') }}">{{ _("Demander un nouveau code") }}</a>
+</div>
+{% endblock %}

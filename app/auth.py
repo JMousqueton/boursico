@@ -1,9 +1,9 @@
 import hashlib
+import hmac
 import json
 import re
 import secrets
 import time
-from urllib.parse import urlencode
 
 from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
@@ -20,7 +20,9 @@ from .security import (check_csrf, client_ip, limit, login_required, login_user,
 
 bp = Blueprint("auth", __name__)
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
-TOKEN_TTL = 15 * 60
+CODE_TTL = 15 * 60
+CODE_DIGITS = 8
+CODE_ATTEMPTS = 5
 
 
 def _hash(t):
@@ -31,7 +33,14 @@ def _safe_next(n):
     return n if n and n.startswith("/") and not n.startswith("//") and "\\" not in n else None
 
 
-# ------------------------------------------------------------------ magic link
+# ------------------------------------------------------------------ code de connexion par email
+# Pas de lien dans l'email : certains fournisseurs rejettent les liens vers un domaine récent.
+# Le code est lié au navigateur qui l'a demandé : l'identifiant de demande (rid) ne vit que dans sa session,
+# la base n'en garde que des empreintes.
+def _code_hash(rid, code):
+    return _hash(f"{rid}:{code}")
+
+
 @bp.route("/login", methods=["GET", "POST"])
 @limit("login", 20, 600)
 def login():
@@ -44,15 +53,20 @@ def login():
         if not EMAIL_RE.match(email):
             flash(t("Adresse email invalide."), "error")
             return render_template("login.html", next=nxt), 400
-        # Limite par adresse : évite d'inonder une boîte mail
-        if not rate_limited(f"mail:{email}", 3, 900):
-            _send_link(email, nxt)
+        pending = session.get("login") or {}
+        # Limite par adresse : évite d'inonder une boîte mail (un code déjà demandé ici reste alors utilisable)
+        limited = rate_limited(f"mail:{email}", 3, 900)
+        if not limited or pending.get("email") != email:
+            pending = {"rid": secrets.token_urlsafe(32), "email": email}
+        if not limited:
+            _send_code(email, pending["rid"])
+        session["login"] = {**pending, "next": nxt}
         # Réponse identique que le compte existe ou non (pas d'énumération)
-        return render_template("login_sent.html", email=email)
+        return redirect(url_for("auth.login_code"))
     return render_template("login.html", next=nxt)
 
 
-def _send_link(email, nxt):
+def _send_code(email, rid):
     db = get_db()
     user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     if user is None and get_setting(db, "signup_open") != "1" and email not in current_app.config["ADMIN_EMAILS"]:
@@ -61,37 +75,49 @@ def _send_link(email, nxt):
     if user is not None and not user["is_active"]:
         audit(db, "login.blocked", user["id"], client_ip())
         return
-    token = secrets.token_urlsafe(32)
+    code = f"{secrets.randbelow(10 ** CODE_DIGITS):0{CODE_DIGITS}d}"
     now = int(time.time())
-    db.execute("INSERT INTO magic_tokens(token_hash,email,created_at,expires_at,ip) VALUES (?,?,?,?,?)",
-               (_hash(token), email, now, now + TOKEN_TTL, client_ip()))
-    link = f"{current_app.config['BASE_URL']}/auth/verify/{token}" + ("?" + urlencode({"next": nxt}) if nxt else "")
-    send_email(email, t("Votre lien de connexion Boursico"),
-               t("Bonjour,\n\nCliquez sur ce lien pour vous connecter (valable 15 minutes, usage unique) :\n{link}\n\n"
-                 "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.", link=link))
+    db.execute("INSERT INTO login_codes(request_hash,code_hash,email,created_at,expires_at,ip) VALUES (?,?,?,?,?,?)",
+               (_hash(rid), _code_hash(rid, code), email, now, now + CODE_TTL, client_ip()))
+    send_email(email, t("Votre code de connexion Boursico"),
+               t("Bonjour,\n\nVotre code de connexion : {code}\n\nIl est valable 15 minutes et ne peut servir qu'une fois. "
+                 "Ne le communiquez à personne.\n\n"
+                 "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.", code=f"{code[:4]} {code[4:]}"))
 
 
-@bp.get("/auth/verify/<token>")
-@limit("verify", 30, 600)
-def verify_page(token):
-    """Page intermédiaire : un bouton est nécessaire, les scanners de liens (GET) ne consomment pas le jeton."""
-    row = get_db().execute("SELECT * FROM magic_tokens WHERE token_hash=?", (_hash(token),)).fetchone()
-    valid = bool(row and not row["used_at"] and row["expires_at"] > time.time())
-    return render_template("verify.html", token=token, valid=valid, next=_safe_next(request.args.get("next")))
+def _consume_code(db, rid, code, now):
+    """Email associé si le code est bon, sinon None. Chaque essai est compté avant la comparaison."""
+    req = _hash(rid)
+    cur = db.execute("UPDATE login_codes SET attempts=attempts+1 WHERE request_hash=? AND used_at IS NULL "
+                     "AND expires_at>? AND attempts<?", (req, now, CODE_ATTEMPTS))
+    if cur.rowcount != 1:
+        return None
+    row = db.execute("SELECT code_hash, email FROM login_codes WHERE request_hash=?", (req,)).fetchone()
+    if not hmac.compare_digest(row["code_hash"], _code_hash(rid, code)):
+        return None
+    cur = db.execute("UPDATE login_codes SET used_at=? WHERE request_hash=? AND used_at IS NULL", (now, req))
+    return row["email"] if cur.rowcount == 1 else None
 
 
-@bp.post("/auth/verify/<token>")
-@limit("verify", 30, 600)
-def verify_confirm(token):
+@bp.route("/login/code", methods=["GET", "POST"])
+@limit("code", 40, 600)
+def login_code():
+    if g.user:
+        return redirect(url_for("main.dashboard"))
+    pending = session.get("login")
+    if not pending:
+        return redirect(url_for("auth.login"))
+    if request.method == "GET":
+        return render_template("login_code.html", email=pending["email"])
     check_csrf()
     db = get_db()
     now = int(time.time())
-    cur = db.execute("UPDATE magic_tokens SET used_at=? WHERE token_hash=? AND used_at IS NULL AND expires_at>?",
-                     (now, _hash(token), now))
-    if cur.rowcount != 1:
-        flash(t("Lien invalide ou expiré. Demandez-en un nouveau."), "error")
-        return redirect(url_for("auth.login"))
-    email = db.execute("SELECT email FROM magic_tokens WHERE token_hash=?", (_hash(token),)).fetchone()["email"]
+    code = re.sub(r"[^0-9]", "", request.form.get("code") or "")
+    # Une saisie incomplète ne consomme pas d'essai
+    email = _consume_code(db, pending["rid"], code, now) if len(code) == CODE_DIGITS else None
+    if email is None:
+        flash(t("Code invalide ou expiré. Vérifiez-le ou demandez-en un nouveau."), "error")
+        return render_template("login_code.html", email=pending["email"]), 400
     user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     if user is None:
         user = game.create_user(db, email)
@@ -99,10 +125,11 @@ def verify_confirm(token):
     if not user["is_active"]:
         abort(403)
     db.execute("UPDATE users SET last_login=? WHERE id=?", (now, user["id"]))
-    audit(db, "login.magic", user["id"], client_ip())
+    audit(db, "login.code", user["id"], client_ip())
+    nxt = _safe_next(pending.get("next"))
     login_user(user)
     flash(t("Bienvenue ! Pensez à ajouter une passkey dans votre profil."), "success")
-    return redirect(_safe_next(request.form.get("next")) or url_for("main.dashboard"))
+    return redirect(nxt or url_for("main.dashboard"))
 
 
 @bp.post("/logout")

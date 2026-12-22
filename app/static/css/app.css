@@ -130,3 +130,6 @@ table.big td:first-child{min-width:12rem}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
 @media (min-width:861px) and (max-width:1100px){.topbar{gap:.5rem;padding:.7rem .6rem}#nav{gap:.1rem}#nav a,#nav button.link{padding:.45rem .5rem}#nav a.money{gap:.6rem;padding:.3rem .5rem}}
+
+/* Code de connexion */
+.code-input{font-size:1.5rem;letter-spacing:.15em;text-align:center}

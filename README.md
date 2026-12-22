@@ -6,7 +6,7 @@ françaises, américaines, allemandes, britanniques et des cryptos (BTC, XMR, ET
 * Cours mis à jour **toutes les heures** (prix, valorisation des portefeuilles, snapshots pour les graphiques)
 * **Classement quotidien** (heure réglable dans l'admin) + classement en direct
 * Profil **public** (pseudo) ou **privé** (affiché `User#xxxx`)
-* Connexion par **magic link** (page intermédiaire avec bouton → les scanners de liens ne consomment pas le jeton), puis **passkeys** (WebAuthn)
+* Connexion par **code à usage unique** envoyé par email (sans lien, à saisir dans le navigateur qui l'a demandé), puis **passkeys** (WebAuthn)
 * Admins = emails listés dans `ADMIN_EMAILS` du `.env` : paramètres, joueurs, actifs, supervision (tâches, audit, cours périmés)
 
 ## Démarrage
@@ -17,9 +17,9 @@ cp .env.example .env        # puis éditer ADMIN_EMAILS, BASE_URL, SMTP_*
 .venv/bin/python run.py     # http://localhost:5000
 ```
 
-`LOCALMODE=yes` (défaut `no`) : désactive la vérification TLS pour les cours (proxy Zscaler) et écrit les magic links dans `./tmp/magic_links.log` au lieu d'envoyer un email. Dev uniquement.
+`LOCALMODE=yes` (défaut `no`) : désactive la vérification TLS pour les cours (proxy Zscaler) et écrit les codes de connexion dans `./tmp/magic_links.log` au lieu d'envoyer un email. Dev uniquement.
 
-Sans `SMTP_SERVER`, le lien de connexion est affiché dans la console. `MARKET_PROVIDER=mock` permet de jouer sans réseau.
+Sans `SMTP_SERVER`, le code de connexion est affiché dans la console. `MARKET_PROVIDER=mock` permet de jouer sans réseau.
 
 Production : `gunicorn -w 1 --threads 4 -b 127.0.0.1:8000 run:app` derrière un reverse proxy HTTPS
 (`BASE_URL=https://...`, `TRUSTED_PROXIES=1`). **Un seul worker** : le planificateur horaire et la limitation de débit sont en mémoire.
@@ -37,7 +37,7 @@ Restauration : arrêter l'application, puis `gunzip -c backups/<fichier>.db.gz >
 ## Sécurité
 
 CSRF sur tous les POST · CSP stricte (aucun script/style inline, tout est servi en local) · cookies HttpOnly/SameSite/Secure ·
-jetons magic link hachés (SHA-256), 15 min, usage unique · pas d'énumération d'emails · limitation de débit (IP + email) ·
+codes de connexion hachés (SHA-256), 15 min, usage unique, 5 essais · pas d'énumération d'emails · limitation de débit (IP + email) ·
 SQL paramétré · droits admin dérivés du `.env` à chaque requête (retirer un email révoque l'accès) · journal d'audit.
 
 ## Règles du jeu

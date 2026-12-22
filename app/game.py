@@ -61,7 +61,7 @@ def notify(db, user_id, msg, url=None, _email=True, **kw):
     db.execute("INSERT INTO notifications(user_id,ts,msg,params,url) VALUES (?,?,?,?,?)",
                (user_id, int(time.time()), msg, json.dumps(kw), url))
     try:
-        from flask import current_app, has_app_context
+        from flask import has_app_context
         if not _email or not has_app_context():
             return
         u = db.execute("SELECT email, notify_email FROM users WHERE id=?", (user_id,)).fetchone()
@@ -69,8 +69,8 @@ def notify(db, user_id, msg, url=None, _email=True, **kw):
             from .translations import EN
             from .security import send_email
             fr, en = t_fr(msg, **kw), t_fr(EN.get(msg, msg), **kw)
-            link = (current_app.config["BASE_URL"] + url) if url else current_app.config["BASE_URL"]
-            send_email(u["email"], "Boursico · " + fr[:70], f"{fr}\n{en}\n\n{link}\n")
+            # Pas de lien : certains fournisseurs rejettent les emails pointant vers un domaine récent
+            send_email(u["email"], "Boursico · " + fr[:70], f"{fr}\n{en}\n")
     except Exception:  # noqa: BLE001 - une notification ne doit jamais bloquer un ordre
         import logging
         logging.getLogger("finsim").exception("notification")
