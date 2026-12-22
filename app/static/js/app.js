@@ -55,3 +55,17 @@
 })();
 
 document.querySelectorAll('select[data-autosubmit]').forEach(function(s){s.addEventListener('change',function(){s.form.submit();});});
+
+// Fenêtre « Télécharger l'app » : seulement sur iPhone/iPad (Safari ou autre navigateur), une fois tous les 14 jours si fermée.
+(function () {
+  const box = document.getElementById('app-popup');
+  if (!box) return;
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  try { const t = +localStorage.getItem('appPopupClosed') || 0; if (Date.now() - t < 14 * 864e5) return; } catch (_) {}
+  setTimeout(() => { box.hidden = false; }, 1200);
+  const close = () => { box.hidden = true; try { localStorage.setItem('appPopupClosed', String(Date.now())); } catch (_) {} };
+  document.getElementById('app-popup-close').addEventListener('click', close);
+  box.querySelector('a').addEventListener('click', close);
+})();

@@ -501,11 +501,53 @@ def compute_daily_ranking(db, tz):
         base = prev["total"] if prev else u["initial_cash"]
         rows.append((u["id"], s["total"], s["pnl_pct"], (s["total"] / base - 1) * 100 if base else 0.0))
     rows.sort(key=lambda r: r[2], reverse=True)
+    prev_day = db.execute("SELECT MAX(day) d FROM daily_rankings WHERE day<?", (day,)).fetchone()["d"]
+    prev_rank = {r["user_id"]: r["rank"] for r in db.execute("SELECT user_id, rank FROM daily_rankings WHERE day=?", (prev_day,))} if prev_day else {}
     with tx(db):
         db.execute("DELETE FROM daily_rankings WHERE day=?", (day,))
         for i, (uid, total, pct, dpct) in enumerate(rows, 1):
             db.execute("INSERT INTO daily_rankings VALUES (?,?,?,?,?,?)", (day, uid, i, total, pct, dpct))
+    notify_rank_moves(db, prev_rank, {uid: i for i, (uid, *_r) in enumerate(rows, 1)})
     return f"Classement {day}: {len(rows)} joueurs"
+
+
+def notify_rank_moves(db, prev, now, min_move=3):
+    """Notifications push (sans e-mail) après le classement quotidien : entrée sur le podium, gain ou perte d'au moins `min_move` places,
+    et coéquipier qui vous dépasse. Un seul message par joueur et par jour ; rien au premier classement ni avec moins de 3 joueurs."""
+    if not prev or len(now) < 3:
+        return 0
+    sent = set()
+
+    def send(uid, msg, **kw):
+        if uid not in sent:
+            sent.add(uid)
+            notify(db, uid, msg, url="/leaderboard", _email=False, _push=True, **kw)
+
+    # coéquipier qui vous dépasse (priorité : c'est le plus personnel)
+    teams = {}
+    for r in db.execute("SELECT team_id, user_id FROM team_members"):
+        teams.setdefault(r["team_id"], []).append(r["user_id"])
+    names = {}
+    for members in teams.values():
+        ms = [m for m in members if m in prev and m in now]
+        for a in ms:
+            for b in ms:
+                if a != b and prev[a] < prev[b] and now[a] > now[b]:   # a était devant b, b le dépasse
+                    if b not in names:
+                        u = db.execute("SELECT * FROM users WHERE id=?", (b,)).fetchone()
+                        names[b] = public_name(u)
+                    send(a, "{name} vous a dépassé dans votre équipe : vous êtes n°{r}.", name=names[b], r=now[a])
+    for uid, r in now.items():
+        p = prev.get(uid)
+        if p is None:
+            continue
+        if r <= 3 and r < p:
+            send(uid, "Bravo, vous êtes n°{r} au classement !", r=r)
+        elif p - r >= min_move:
+            send(uid, "Vous gagnez {n} places au classement : n°{r}.", n=p - r, r=r)
+        elif r - p >= min_move:
+            send(uid, "Vous perdez {n} places au classement : n°{r}.", n=r - p, r=r)
+    return len(sent)
 
 
 def overall_leaderboard(db, limit=50):

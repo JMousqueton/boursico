@@ -16,10 +16,14 @@ targets:
     type: application
     platform: iOS
     sources: [Boursico]
+    dependencies:
+      - target: BoursicoWidget
     entitlements:
       path: Boursico/Boursico.entitlements
       properties:
+        com.apple.developer.associated-domains: ["webcredentials:boursico.app"]
         aps-environment: development   # Xcode passe en "production" pour les builds TestFlight / App Store
+        keychain-access-groups: ["$(AppIdentifierPrefix)app.boursico.shared"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.boursico.ios
@@ -38,6 +42,31 @@ targets:
         NSFaceIDUsageDescription: Boursico utilise Face ID pour déverrouiller l'application.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+  BoursicoWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BoursicoWidget
+      - Boursico/Core/Config.swift
+      - Boursico/Core/Keychain.swift
+      - Boursico/Core/Format.swift
+    entitlements:
+      path: BoursicoWidget/BoursicoWidget.entitlements
+      properties:
+        keychain-access-groups: ["$(AppIdentifierPrefix)app.boursico.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.boursico.ios.widget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Boursico
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        SKIP_INSTALL: YES
+    info:
+      path: BoursicoWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Boursico
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
   Boursico:
     build:

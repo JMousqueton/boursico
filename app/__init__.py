@@ -80,7 +80,8 @@ def create_app(config=None):
     def theme_ctx():
         from flask import request
         th = request.cookies.get("theme")
-        return {"theme": th if th in ("dark", "light", "auto") else "dark", "current_year": datetime.now(tz).year}
+        return {"theme": th if th in ("dark", "light", "auto") else "dark", "current_year": datetime.now(tz).year,
+                "ios_app_url": app.config.get("IOS_APP_URL") or ""}
 
     @app.context_processor
     def nav_money():
@@ -93,6 +94,12 @@ def create_app(config=None):
         unread = dbm.get_db().execute("SELECT COUNT(*) FROM notifications WHERE user_id=? AND read=0", (u["id"],)).fetchone()[0]
         reserved = game.reserved_cash(dbm.get_db(), u["id"])
         return {"nav_cash": max(0.0, u["cash"] - reserved), "nav_reserved": reserved, "nav_invested": invested, "nav_unread": unread}
+
+    @app.get("/.well-known/apple-app-site-association")
+    def aasa():
+        """Associe l'app iOS au domaine : passkeys natives (webcredentials). Apple veut du JSON sans redirection."""
+        from flask import jsonify
+        return jsonify(webcredentials={"apps": [app.config["APPLE_APP_ID"]]}), 200, {"Cache-Control": "public, max-age=3600"}
 
     @app.get("/healthz")
     def healthz():

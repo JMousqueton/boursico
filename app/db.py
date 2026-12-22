@@ -48,6 +48,13 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_api_tokens_user ON api_tokens(user_id);
+CREATE TABLE IF NOT EXISTS api_challenges (   -- défis WebAuthn de l'app iOS (pas de cookie de session) : à usage unique, 5 minutes
+  id_hash TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,                    -- 'register' | 'login'
+  user_id INTEGER,
+  challenge TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS login_codes (
   id INTEGER PRIMARY KEY,
   request_hash TEXT NOT NULL UNIQUE,

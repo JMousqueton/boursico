@@ -13,32 +13,67 @@
 		3116074893CFA49F678CFDE7 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DBDD3778BE5B433602ED1B /* Components.swift */; };
 		358C0CBC5C9BB054D3644F70 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 14F1F4920C22E54AD2FDE591 /* Assets.xcassets */; };
 		3984E077F4B7F4FE7A8327E6 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13C22E9956C8AD8D0650365 /* APIClient.swift */; };
+		491D3073952F5361830C1F7B /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868E1E25CD6A00482AF1E44 /* Keychain.swift */; };
 		63B62BF2AA57F55CD2824A18 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1881C9B69E4AF71545DB24B4 /* Format.swift */; };
 		6C59CFB2A834745E64099E87 /* PortfolioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DDC143FC9B5F7E208CE811 /* PortfolioView.swift */; };
 		71422374F7D6C222E125BB70 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7498944AB300F42E4C86083D /* AppState.swift */; };
 		7757DBAAE8E5B8AC48553A0F /* OrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD27AF05271BA6E519C89ED /* OrdersView.swift */; };
+		7C824AEDD4B3AACF19C523CA /* BoursicoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2884860BD912CBFFC2AEA363 /* BoursicoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		826B2019ABA6C32E1AD42FCB /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1881C9B69E4AF71545DB24B4 /* Format.swift */; };
 		89903DBFC269F651D8F447AB /* AssetDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70A6DAE961EEA04359FFD00 /* AssetDetailView.swift */; };
 		8DB45E59A720C2102F54CDB4 /* Push.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF9A0F5342249F690013FB6 /* Push.swift */; };
 		AEE2FDBE7690A25AFF2BDE12 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C237D22211CF9C6F465BE3 /* MoreView.swift */; };
+		B1C3E545DAABBC7CB6784257 /* BoursicoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC23CB08EF0C200AD869157C /* BoursicoWidget.swift */; };
+		C1E1BFE4CB976F6CBDF2B5D2 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28FF838E28DAB0975ED5DC8 /* Config.swift */; };
 		CA47B266B81712D96DBED489 /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D58A83172E5D742859769E4 /* LeaderboardView.swift */; };
 		CF012040BBF90538BA3186AE /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28FF838E28DAB0975ED5DC8 /* Config.swift */; };
 		CF9830020DD1CCA5AD33C7DE /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3868E1E25CD6A00482AF1E44 /* Keychain.swift */; };
 		D2A0AFEE986D4C99D42CD6D2 /* MarketsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F855EA99825C379B8703BC83 /* MarketsView.swift */; };
 		D8257D70D8554FF6EFC569D5 /* Biometrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8130A3AD31CAA9D7CDDD68A7 /* Biometrics.swift */; };
+		F43A529790C3FE8AD324D0DB /* Passkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DBA1D039E773149134490F /* Passkey.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		130E2F620362E1B6365ABF5F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8747D91A9B427D56C47E852 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 43956DDDD620634FA0E808FB;
+			remoteInfo = BoursicoWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		43E487EB5757A4EDEDC5C905 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7C824AEDD4B3AACF19C523CA /* BoursicoWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		14F1F4920C22E54AD2FDE591 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1881C9B69E4AF71545DB24B4 /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
 		1D58A83172E5D742859769E4 /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
+		2884860BD912CBFFC2AEA363 /* BoursicoWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BoursicoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3868E1E25CD6A00482AF1E44 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		4FD27AF05271BA6E519C89ED /* OrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersView.swift; sourceTree = "<group>"; };
 		58FA8E905C89DD02A4C8EB59 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		681BF176CC66C32DD35BE1CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7498944AB300F42E4C86083D /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		8130A3AD31CAA9D7CDDD68A7 /* Biometrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Biometrics.swift; sourceTree = "<group>"; };
+		90C314E6F169284C2E018F79 /* BoursicoWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BoursicoWidget.entitlements; sourceTree = "<group>"; };
 		B3DBDD3778BE5B433602ED1B /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		C0B30644EC7D4FD60ADBE734 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C9C237D22211CF9C6F465BE3 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		CC23CB08EF0C200AD869157C /* BoursicoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoursicoWidget.swift; sourceTree = "<group>"; };
+		D4DBA1D039E773149134490F /* Passkey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Passkey.swift; sourceTree = "<group>"; };
 		D68D3E9AF8F8CBCE6A5876C2 /* Boursico.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Boursico.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D6CF477A79384E463ECBEDF9 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		D70A6DAE961EEA04359FFD00 /* AssetDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetDetailView.swift; sourceTree = "<group>"; };
@@ -52,6 +87,16 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		136DF655D1205880E1BBBE45 /* BoursicoWidget */ = {
+			isa = PBXGroup;
+			children = (
+				90C314E6F169284C2E018F79 /* BoursicoWidget.entitlements */,
+				CC23CB08EF0C200AD869157C /* BoursicoWidget.swift */,
+				C0B30644EC7D4FD60ADBE734 /* Info.plist */,
+			);
+			path = BoursicoWidget;
+			sourceTree = "<group>";
+		};
 		31E2EC4594AECC5E77116228 /* Boursico */ = {
 			isa = PBXGroup;
 			children = (
@@ -69,6 +114,7 @@
 			isa = PBXGroup;
 			children = (
 				D68D3E9AF8F8CBCE6A5876C2 /* Boursico.app */,
+				2884860BD912CBFFC2AEA363 /* BoursicoWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -92,6 +138,7 @@
 			isa = PBXGroup;
 			children = (
 				31E2EC4594AECC5E77116228 /* Boursico */,
+				136DF655D1205880E1BBBE45 /* BoursicoWidget */,
 				B8CBE796DCEA8C93AE41152F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -106,6 +153,7 @@
 				1881C9B69E4AF71545DB24B4 /* Format.swift */,
 				3868E1E25CD6A00482AF1E44 /* Keychain.swift */,
 				58FA8E905C89DD02A4C8EB59 /* Models.swift */,
+				D4DBA1D039E773149134490F /* Passkey.swift */,
 				FDF9A0F5342249F690013FB6 /* Push.swift */,
 			);
 			path = Core;
@@ -120,10 +168,12 @@
 			buildPhases = (
 				B3A8574765DE85BDEB5139D9 /* Sources */,
 				EC45362FFBCA73317AB5C321 /* Resources */,
+				43E487EB5757A4EDEDC5C905 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				580368681B0758B3F73C5E90 /* PBXTargetDependency */,
 			);
 			name = Boursico;
 			packageProductDependencies = (
@@ -131,6 +181,23 @@
 			productName = Boursico;
 			productReference = D68D3E9AF8F8CBCE6A5876C2 /* Boursico.app */;
 			productType = "com.apple.product-type.application";
+		};
+		43956DDDD620634FA0E808FB /* BoursicoWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C63B45642D842B9E7EA97EDD /* Build configuration list for PBXNativeTarget "BoursicoWidget" */;
+			buildPhases = (
+				FCAB448520A92A9F5E243D98 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BoursicoWidget;
+			packageProductDependencies = (
+			);
+			productName = BoursicoWidget;
+			productReference = 2884860BD912CBFFC2AEA363 /* BoursicoWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -142,6 +209,10 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					213FE58BCD2F99784693B029 = {
+						DevelopmentTeam = H9Q849FY93;
+						ProvisioningStyle = Automatic;
+					};
+					43956DDDD620634FA0E808FB = {
 						DevelopmentTeam = H9Q849FY93;
 						ProvisioningStyle = Automatic;
 					};
@@ -162,6 +233,7 @@
 			projectRoot = "";
 			targets = (
 				213FE58BCD2F99784693B029 /* Boursico */,
+				43956DDDD620634FA0E808FB /* BoursicoWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -197,12 +269,32 @@
 				05F9F234DA6FE0A1CB45F57C /* Models.swift in Sources */,
 				AEE2FDBE7690A25AFF2BDE12 /* MoreView.swift in Sources */,
 				7757DBAAE8E5B8AC48553A0F /* OrdersView.swift in Sources */,
+				F43A529790C3FE8AD324D0DB /* Passkey.swift in Sources */,
 				6C59CFB2A834745E64099E87 /* PortfolioView.swift in Sources */,
 				8DB45E59A720C2102F54CDB4 /* Push.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FCAB448520A92A9F5E243D98 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1C3E545DAABBC7CB6784257 /* BoursicoWidget.swift in Sources */,
+				C1E1BFE4CB976F6CBDF2B5D2 /* Config.swift in Sources */,
+				826B2019ABA6C32E1AD42FCB /* Format.swift in Sources */,
+				491D3073952F5361830C1F7B /* Keychain.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		580368681B0758B3F73C5E90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 43956DDDD620634FA0E808FB /* BoursicoWidget */;
+			targetProxy = 130E2F620362E1B6365ABF5F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0733249F0E041C85763BA5F6 /* Debug */ = {
@@ -318,6 +410,26 @@
 			};
 			name = Release;
 		};
+		B6BB9FF9DE16C5214DA3AE86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BoursicoWidget/BoursicoWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BoursicoWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Boursico;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.boursico.ios.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		D1D1C19973B17F200799E955 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -378,6 +490,26 @@
 			};
 			name = Release;
 		};
+		E54E45CE3A5EEFA92C173C86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BoursicoWidget/BoursicoWidget.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BoursicoWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Boursico;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.boursico.ios.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -386,6 +518,15 @@
 			buildConfigurations = (
 				0733249F0E041C85763BA5F6 /* Debug */,
 				D1D1C19973B17F200799E955 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C63B45642D842B9E7EA97EDD /* Build configuration list for PBXNativeTarget "BoursicoWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6BB9FF9DE16C5214DA3AE86 /* Debug */,
+				E54E45CE3A5EEFA92C173C86 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

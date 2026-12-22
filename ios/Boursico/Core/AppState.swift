@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import WidgetKit
 
 @MainActor @Observable
 final class AppState {
@@ -31,7 +32,7 @@ final class AppState {
     /// Au lancement : vérifie le jeton enregistré.
     func restore() async {
         guard api.token != nil, !locked else { return }
-        do { user = try await api.get("/me"); await enablePush() }
+        do { user = try await api.get("/me"); publishToWidget(); await enablePush() }
         catch let e as APIError where e.status == 401 { clearSession() }
         catch { /* hors-ligne : on garde le jeton et on réessaiera */ }
     }
@@ -42,12 +43,17 @@ final class AppState {
 
     func verify(requestId: String, code: String) async throws {
         let r: AuthToken = try await api.post("/auth/verify", ["request_id": requestId, "code": code, "device_name": "iOS"])
+        finishLogin(r, offerBiometricAlert: true)
+    }
+
+    /// Enregistre le jeton, charge le compte, active les notifications ; propose Face ID après une première connexion par e-mail.
+    func finishLogin(_ r: AuthToken, offerBiometricAlert: Bool) {
         Keychain.set(r.token, for: tokenKey)
         api.token = r.token
         user = r.user
+        publishToWidget()
         Task { await enablePush() }
-        // Première connexion par e-mail : proposer Face ID (une seule fois)
-        if !biometricLock, Biometrics.available, !UserDefaults.standard.bool(forKey: "biometricAsked") { offerBiometric = true }
+        if offerBiometricAlert, !biometricLock, Biometrics.available, !UserDefaults.standard.bool(forKey: "biometricAsked") { offerBiometric = true }
     }
 
     /// Déverrouille avec Face ID, puis charge le compte.
@@ -93,11 +99,21 @@ final class AppState {
         clearSession()
     }
 
+    /// Donne au widget le jeton et le serveur (trousseau partagé) puis le fait se rafraîchir.
+    func publishToWidget() {
+        guard let t = api.token else { return }
+        Keychain.setShared(t, for: "widgetToken")
+        Keychain.setShared(Config.baseURL.absoluteString, for: "widgetServer")
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     func clearSession() {
         biometricLock = false
         locked = false
         UserDefaults.standard.removeObject(forKey: "biometricAsked")
         Keychain.delete(tokenKey)
+        Keychain.deleteShared("widgetToken"); Keychain.deleteShared("widgetServer")
+        WidgetCenter.shared.reloadAllTimelines()
         api.token = nil
         user = nil
         unread = 0

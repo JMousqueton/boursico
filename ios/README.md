@@ -19,6 +19,9 @@ open Boursico.xcodeproj
 * Après connexion, l'app demande l'autorisation de notifier et envoie son jeton à `POST /api/v1/push/register` (supprimé à la déconnexion). Les builds Debug passent par le serveur Apple *sandbox*, les builds TestFlight/App Store par la production. Le serveur n'envoie rien tant que `APNS_*` n'est pas renseigné (voir le README principal).
 * Face ID / Touch ID : proposé après la première connexion par e-mail, activable dans Profil ; re-verrouillage après 30 s en arrière-plan.
 
+* Passkey : connexion et gestion dans Profil ; nécessite le domaine `boursico.app` (fichier AASA servi par le serveur), donc inutilisable contre `localhost`.
+* Widget `BoursicoWidget` : partage jeton + serveur via le groupe trousseau `H9Q849FY93.app.boursico.shared` ; ajouter l'App Group/trousseau au profil se fait automatiquement avec la signature automatique.
+
 ## TestFlight
 
 Prérequis : un compte Apple Developer actif (équipe `DEVELOPMENT_TEAM` dans `project.yml`), le compte connecté dans Xcode (*Settings → Accounts*) et l'app créée dans App Store Connect (bundle id `app.boursico.ios`). Signature automatique.

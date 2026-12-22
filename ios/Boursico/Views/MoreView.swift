@@ -257,6 +257,7 @@ struct ProfileView: View {
     @State private var loaded = false
     @State private var error: String?
     @State private var showDelete = false
+    @State private var passkeys: [PasskeyItem] = []
     private let zones = [""] + TimeZone.knownTimeZoneIdentifiers.sorted()
 
     var body: some View {
@@ -279,6 +280,18 @@ struct ProfileView: View {
                     }
                 } footer: { Text(tr("Demandé à l'ouverture de l'application et après 30 secondes en arrière-plan.", "Asked when opening the app and after 30 seconds in the background.")) }
             }
+            Section {
+                ForEach(passkeys) { p in
+                    LabeledContent(p.name, value: Date(timeIntervalSince1970: p.createdAt).formatted(date: .abbreviated, time: .omitted))
+                        .swipeActions { Button(tr("Supprimer", "Delete"), role: .destructive) { Task { await removePasskey(p.id) } } }
+                }
+                if passkeys.isEmpty {
+                    Button { Task { await addPasskey() } } label: { Label(tr("Ajouter une passkey", "Add a passkey"), systemImage: "person.badge.key") }
+                }
+            } header: { Text("Passkey") } footer: {
+                Text(tr("Connectez-vous sans code reçu par e-mail, avec \(Biometrics.name). La même passkey fonctionne sur le site.",
+                        "Log in without an emailed code, using \(Biometrics.name). The same passkey works on the website."))
+            }
             Section { Button(tr("Enregistrer", "Save")) { Task { await save() } } }
             Section { Button(tr("Se déconnecter", "Log out"), role: .destructive) { Task { await app.logout() } } }
             Section {
@@ -291,12 +304,22 @@ struct ProfileView: View {
             #endif
         }
         .navigationTitle(tr("Profil", "Profile"))
+        .task { passkeys = await app.passkeys() }
         .onAppear {
             guard !loaded, let u = app.user else { return }
             name = u.displayName ?? ""; isPublic = u.isPublic; notify = u.notifyEmail; zone = u.timezone ?? ""; loaded = true
         }
         .errorAlert($error)
         .sheet(isPresented: $showDelete) { DeleteAccountSheet() }
+    }
+
+    private func addPasskey() async {
+        do { try await app.addPasskey(name: UIDevice.current.name); passkeys = await app.passkeys(); app.show(tr("Passkey ajoutée", "Passkey added")) }
+        catch { if !AppState.isCancel(error) { self.error = message(error) } }
+    }
+
+    private func removePasskey(_ id: Int) async {
+        do { try await app.deletePasskey(id); passkeys = await app.passkeys() } catch { self.error = message(error) }
     }
 
     private func setLock(_ on: Bool) async {

@@ -127,12 +127,148 @@ def auth_verify():
         audit(db, "user.created", user["id"], client_ip())
     if not user["is_active"]:
         return err(t("Compte désactivé."), 403)
+    return _login_response(db, user, data.get("device_name"), now, "login.api")
+
+
+def _login_response(db, user, device_name, now, action):
     token = TOKEN_PREFIX + secrets.token_urlsafe(40)
     db.execute("INSERT INTO api_tokens(token_hash,user_id,name,created_at,expires_at) VALUES (?,?,?,?,?)",
-               (_thash(token), user["id"], str(data.get("device_name") or "iOS")[:60], now, now + TOKEN_TTL))
+               (_thash(token), user["id"], str(device_name or "iOS")[:60], now, now + TOKEN_TTL))
     db.execute("UPDATE users SET last_login=? WHERE id=?", (now, user["id"]))
-    audit(db, "login.api", user["id"], client_ip())
+    audit(db, action, user["id"], client_ip())
     return jsonify(token=token, expires_in=TOKEN_TTL, user=user_json(user))
+
+
+# ------------------------------------------------------------------ passkeys (WebAuthn natif iOS)
+# Même clé et même RP ID que le site (boursico.app) : l'app s'y associe via /.well-known/apple-app-site-association
+# et l'entitlement « webcredentials:boursico.app ». Les défis sont stockés côté serveur (pas de cookie de session).
+CHALLENGE_TTL = 300
+
+
+def _store_challenge(db, kind, challenge, user_id=None):
+    now = int(time.time())
+    db.execute("DELETE FROM api_challenges WHERE expires_at<?", (now,))
+    rid = secrets.token_urlsafe(24)
+    db.execute("INSERT INTO api_challenges(id_hash,kind,user_id,challenge,expires_at) VALUES (?,?,?,?,?)",
+               (_thash(rid), kind, user_id, challenge, now + CHALLENGE_TTL))
+    return rid
+
+
+def _take_challenge(db, rid, kind, user_id=None):
+    """Retourne le défi (bytes) et le détruit : usage unique."""
+    from webauthn.helpers import base64url_to_bytes
+    row = db.execute("SELECT * FROM api_challenges WHERE id_hash=?", (_thash(str(rid or "")),)).fetchone()
+    if not row:
+        return None
+    db.execute("DELETE FROM api_challenges WHERE id_hash=?", (row["id_hash"],))
+    if row["kind"] != kind or row["expires_at"] < time.time() or (user_id is not None and row["user_id"] != user_id):
+        return None
+    return base64url_to_bytes(row["challenge"])
+
+
+def _pk_options(opts):
+    from webauthn import options_to_json
+    return json.loads(options_to_json(opts))
+
+
+@bp.post("/auth/passkey/options")
+@limit("api_pk", 30, 600)
+def passkey_login_options():
+    from webauthn import generate_authentication_options
+    from webauthn.helpers import bytes_to_base64url
+    from webauthn.helpers.structs import UserVerificationRequirement
+    rp_id, _ = web_auth._cfg()
+    opts = generate_authentication_options(rp_id=rp_id, user_verification=UserVerificationRequirement.PREFERRED)
+    rid = _store_challenge(get_db(), "login", bytes_to_base64url(opts.challenge))
+    return jsonify(request_id=rid, options=_pk_options(opts))
+
+
+@bp.post("/auth/passkey/verify")
+@limit("api_pk", 30, 600)
+def passkey_login_verify():
+    from webauthn import verify_authentication_response
+    from webauthn.helpers import base64url_to_bytes
+    data, db, now = body(), get_db(), int(time.time())
+    cred = data.get("credential") or {}
+    ch = _take_challenge(db, data.get("request_id"), "login")
+    if ch is None or not cred.get("rawId"):
+        return err(t("Requête invalide"), 400)
+    try:
+        row = db.execute("SELECT c.*, u.is_active FROM credentials c JOIN users u ON u.id=c.user_id WHERE c.credential_id=?",
+                         (base64url_to_bytes(cred["rawId"]),)).fetchone()
+        if not row or not row["is_active"]:
+            raise ValueError("credential inconnue")
+        rp_id, origin = web_auth._cfg()
+        v = verify_authentication_response(credential=cred, expected_challenge=ch, expected_rp_id=rp_id, expected_origin=origin,
+                                           credential_public_key=row["public_key"], credential_current_sign_count=row["sign_count"])
+    except Exception as e:  # noqa: BLE001
+        current_app.logger.info("api passkey login failed: %s", e)
+        audit(db, "login.passkey_failed", None, client_ip())
+        return err(t("Passkey non reconnue."), 401)
+    db.execute("UPDATE credentials SET sign_count=?, last_used=? WHERE id=?", (v.new_sign_count, now, row["id"]))
+    user = db.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
+    return _login_response(db, user, data.get("device_name"), now, "login.api_passkey")
+
+
+@bp.get("/passkeys")
+@auth_required
+def passkeys_list():
+    rows = get_db().execute("SELECT id,name,created_at,last_used FROM credentials WHERE user_id=? ORDER BY id", (g.user["id"],)).fetchall()
+    return jsonify(items=[dict(r) for r in rows])
+
+
+@bp.post("/passkeys/options")
+@auth_required
+@limit("api_pk", 30, 600)
+def passkey_register_options():
+    from webauthn import generate_registration_options
+    from webauthn.helpers import bytes_to_base64url
+    from webauthn.helpers.structs import (AuthenticatorSelectionCriteria, ResidentKeyRequirement, UserVerificationRequirement)
+    db = get_db()
+    if db.execute("SELECT 1 FROM credentials WHERE user_id=?", (g.user["id"],)).fetchone():
+        return err(t("Passkey déjà enregistrée."), 409)   # une seule passkey par compte
+    rp_id, _ = web_auth._cfg()
+    opts = generate_registration_options(
+        rp_id=rp_id, rp_name=current_app.config["RP_NAME"], user_id=str(g.user["id"]).encode(), user_name=g.user["email"],
+        user_display_name=f"User#{g.user['handle']}",
+        authenticator_selection=AuthenticatorSelectionCriteria(resident_key=ResidentKeyRequirement.REQUIRED,
+                                                               user_verification=UserVerificationRequirement.PREFERRED))
+    rid = _store_challenge(db, "register", bytes_to_base64url(opts.challenge), g.user["id"])
+    return jsonify(request_id=rid, options=_pk_options(opts))
+
+
+@bp.post("/passkeys/verify")
+@auth_required
+@limit("api_pk", 30, 600)
+def passkey_register_verify():
+    from webauthn import verify_registration_response
+    data, db = body(), get_db()
+    ch = _take_challenge(db, data.get("request_id"), "register", g.user["id"])
+    if ch is None:
+        return err(t("Session expirée"), 400)
+    rp_id, origin = web_auth._cfg()
+    try:
+        v = verify_registration_response(credential=data.get("credential"), expected_challenge=ch, expected_rp_id=rp_id, expected_origin=origin)
+    except Exception as e:  # noqa: BLE001
+        current_app.logger.info("api passkey register failed: %s", e)
+        return err(t("Vérification de la passkey impossible."), 400)
+    name = re.sub(r"[^\w .\-]", "", str(data.get("name") or "iPhone"))[:40] or "iPhone"
+    try:
+        db.execute("INSERT INTO credentials(user_id,credential_id,public_key,sign_count,name,created_at) VALUES (?,?,?,?,?,?)",
+                   (g.user["id"], v.credential_id, v.credential_public_key, v.sign_count, name, int(time.time())))
+    except Exception:  # noqa: BLE001
+        return err(t("Passkey déjà enregistrée."), 400)
+    audit(db, "passkey.added", g.user["id"], client_ip(), name)
+    return jsonify(ok=True)
+
+
+@bp.delete("/passkeys/<int:cid>")
+@auth_required
+def passkey_delete(cid):
+    db = get_db()
+    db.execute("DELETE FROM credentials WHERE id=? AND user_id=?", (cid, g.user["id"]))
+    audit(db, "passkey.deleted", g.user["id"], client_ip())
+    return jsonify(ok=True)
 
 
 @bp.post("/auth/logout")

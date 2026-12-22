@@ -34,8 +34,7 @@ struct PortfolioView: View {
                             ChartRange(range: $range, ranges: chartRanges) }
                     }
                     if pf.positions.isEmpty {
-                        ContentUnavailableView(tr("Aucune position", "No positions"), systemImage: "tray",
-                                               description: Text(tr("Achetez votre premier actif depuis l'onglet Marchés.", "Buy your first asset from the Markets tab.")))
+                        OnboardingCard(cash: pf.cash)
                     } else {
                         Card {
                             VStack(spacing: 0) {
@@ -83,5 +82,65 @@ struct PositionRow: View {
                 Text(pct(p.pnlPct)).font(.caption.weight(.semibold)).foregroundStyle(trend(p.pnl))
             }
         }.padding(.vertical, 8).contentShape(Rectangle())
+    }
+}
+
+
+/// Première visite : explique le jeu en trois étapes et propose quelques actifs pour démarrer.
+struct OnboardingCard: View {
+    let cash: Double
+    private let starters = [("AAPL", "Apple"), ("MC.PA", "LVMH"), ("BTC-USD", "Bitcoin"), ("NVDA", "NVIDIA")]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                Label(tr("Bienvenue sur Boursico !", "Welcome to Boursico!"), systemImage: "sparkles").font(.headline)
+                step(1, tr("Vous avez \(eur(cash, 0)) de capital virtuel : aucun argent réel n'est en jeu.",
+                           "You have \(eur(cash, 0)) of virtual cash: no real money is involved."))
+                step(2, tr("Achetez votre premier actif : touchez-en un ci-dessous, ou parcourez l'onglet Marchés.",
+                           "Buy your first asset: tap one below, or browse the Markets tab."))
+                step(3, tr("Rejoignez une équipe ou une ligue (onglet Plus) pour vous mesurer à vos amis.",
+                           "Join a team or a league (More tab) to compete with friends."))
+                Text(tr("Pour commencer", "Suggested to start")).font(.caption).foregroundStyle(.secondary)
+                FlowRow(spacing: 8) {
+                    ForEach(starters, id: \.0) { s in
+                        NavigationLink(value: s.0) {
+                            Text("\(s.0) · \(s.1)").font(.subheadline.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 7)
+                                .background(.background.secondary, in: Capsule())
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func step(_ n: Int, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("\(n)").font(.caption.bold()).foregroundStyle(.white).frame(width: 22, height: 22).background(Color.brand, in: Circle())
+            Text(text).font(.subheadline)
+        }
+    }
+}
+
+/// Retour à la ligne automatique pour des pastilles.
+struct FlowRow: Layout {
+    var spacing: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        layout(in: proposal.width ?? 320, subviews: subviews).size
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, f) in layout(in: bounds.width, subviews: subviews).frames.enumerated() {
+            subviews[i].place(at: CGPoint(x: bounds.minX + f.minX, y: bounds.minY + f.minY), proposal: ProposedViewSize(f.size))
+        }
+    }
+    private func layout(in width: CGFloat, subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, frames: [CGRect] = [], maxW: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0, x + s.width > width { x = 0; y += rowH + spacing; rowH = 0 }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: s))
+            x += s.width + spacing; rowH = max(rowH, s.height); maxW = max(maxW, x - spacing)
+        }
+        return (frames, CGSize(width: maxW, height: y + rowH))
     }
 }

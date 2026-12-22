@@ -97,7 +97,7 @@ Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à 
 
 ## Application iOS
 
-Application native SwiftUI (iOS 17+) dans [`ios/`](ios/) : portefeuille, marchés et graphiques, ordres (au marché, stop-loss, take-profit, limite, « à l'ouverture »), alertes, classement, équipes, défis, statistiques, notifications, Face ID et notifications push. Elle utilise l'API `/api/v1` (section suivante). Build, lancement et publication TestFlight : voir [`ios/README.md`](ios/README.md).
+Application native SwiftUI (iOS 17+) dans [`ios/`](ios/) : portefeuille, marchés et graphiques, ordres (au marché, stop-loss, take-profit, limite, « à l'ouverture »), alertes, classement, équipes, défis, statistiques, notifications, Face ID, connexion par passkey, widget d'écran d'accueil et notifications push. Elle utilise l'API `/api/v1` (section suivante). Build, lancement et publication TestFlight : voir [`ios/README.md`](ios/README.md).
 
 ## API mobile (`/api/v1`)
 
@@ -115,8 +115,16 @@ sont ignorés (pas de CSRF) ; jetons hachés en base, valables 90 jours glissant
 | Classements | `GET /leaderboard?view=overall|daily|week|month|market`, `GET /players/<handle>`, `GET /challenges` |
 | Équipes | `GET/POST /teams`, `GET /teams/<id>`, `POST /teams/join`, `POST /teams/<id>/leave`, `POST /teams/<id>/kick/<uid>`, `DELETE /teams/<id>` |
 | Notifications | `GET /notifications`, `POST /notifications/read` |
+| Passkeys | `POST /auth/passkey/options` puis `/auth/passkey/verify` (connexion, renvoie un jeton), `GET /passkeys`, `POST /passkeys/options` + `/passkeys/verify` (ajout), `DELETE /passkeys/<id>`. Défis à usage unique, 5 min. |
 
 ## Notifications push
 
 * **Web** : bouton « Activer les notifications push » dans le profil (service worker `/sw.js`, Web Push avec clés VAPID générées au premier usage dans `instance/vapid_private.pem` — à sauvegarder, sinon les abonnements existants sont perdus). Envoyées pour les mêmes événements que les emails (ordres automatiques, alertes de prix, dividendes, défis), pas pour les ordres passés à la main. Les abonnements expirés sont supprimés automatiquement. Nécessite HTTPS (ou `localhost`).
 * **Apple (app iOS)** : envoi APNs (HTTP/2, jeton JWT signé avec la clé `.p8`) vers les appareils enregistrés par `POST /api/v1/push/register` (`/push/unregister` à la déconnexion). **Désactivé tant que `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_FILE` (chemin de la clé `.p8`, hors dépôt, par ex. `instance/AuthKey_XXXX.p8` en `chmod 600`) et `APNS_BUNDLE_ID` ne sont pas tous renseignés dans `.env`** ; `/api/v1/health` indique `"apns"`. Les builds Debug utilisent le serveur Apple *sandbox*, TestFlight/App Store la production. Les jetons refusés par Apple (410, `BadDeviceToken`) sont supprimés.
+
+## Passkeys, widget et bannière de l'app iOS
+
+* **Passkeys dans l'app** : même clé que sur le web (une par compte). Le serveur publie `/.well-known/apple-app-site-association` (`webcredentials`, `APPLE_APP_ID`, par défaut `H9Q849FY93.app.boursico.ios`) ; le domaine associé est `boursico.app`, donc **à tester uniquement une fois déployé** (pas en local).
+* **Widget** (petit et moyen) : total, gain/perte et rang, plus une courbe sur 7 jours en taille moyenne. Il lit le jeton dans un trousseau partagé avec l'app.
+* **Bannière « Télécharger l'app »** : affichée sur iPhone/iPad/iPod (Safari ou autre) si `IOS_APP_URL` est renseigné dans `.env` (lien TestFlight public ou App Store) ; masquée 14 jours après fermeture. Vide = pas de bannière.
+* **Accueil** : un joueur sans position voit une carte de démarrage (web et iOS) avec des actifs suggérés.

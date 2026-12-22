@@ -77,6 +77,12 @@
   <br><a href="{{ url_for('main.privacy') }}">{{ _("Confidentialité") }}</a>
   <br>{{ _("Logos fournis par") }} <a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a>
   <br><a href="https://github.com/jmousqueton/boursico" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> {{ _("Source") }}</a> - Copyright 2026{% if current_year > 2026 %}-{{ current_year }}{% endif %} Julien Mousqueton</footer>
+{% if ios_app_url %}<div class="app-popup" id="app-popup" role="dialog" aria-label="{{ _("Application iOS") }}" hidden>
+  <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="" width="48" height="48">
+  <div><b>{{ _("Boursico pour iPhone") }}</b><br><span class="muted small">{{ _("Plus rapide, avec Face ID et notifications.") }}</span></div>
+  <a class="btn small" href="{{ ios_app_url }}" rel="noopener">{{ _("Télécharger") }}</a>
+  <button type="button" class="link" id="app-popup-close" aria-label="{{ _("Fermer") }}"><i class="fa-solid fa-xmark"></i></button>
+</div>{% endif %}
 <script type="application/json" id="i18n">{{ js_i18n()|tojson }}</script>
 <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

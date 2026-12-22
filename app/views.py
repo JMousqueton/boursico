@@ -117,7 +117,12 @@ def dashboard():
         s["positions"].sort(key=keys[sort], reverse=desc)
     else:
         sort = ""
-    return render_template("dashboard.html", reserved=game.reserved_cash(db, g.user["id"]), s=s, rank=rank, sort=sort, desc=desc, last_update=_last_update(db), orders=orders, pending=pending)
+    starter = []
+    if not s["positions"] and not db.execute("SELECT 1 FROM transactions WHERE user_id=? LIMIT 1", (g.user["id"],)).fetchone():
+        starter = [dict(r) for r in db.execute(
+            "SELECT symbol, name FROM assets WHERE enabled=1 AND last_price_eur IS NOT NULL AND symbol IN ('AAPL','MC.PA','BTC-USD','NVDA','SAP.DE') "
+            "ORDER BY CASE symbol WHEN 'AAPL' THEN 1 WHEN 'MC.PA' THEN 2 WHEN 'BTC-USD' THEN 3 WHEN 'NVDA' THEN 4 ELSE 5 END")]
+    return render_template("dashboard.html", reserved=game.reserved_cash(db, g.user["id"]), s=s, rank=rank, sort=sort, desc=desc, last_update=_last_update(db), orders=orders, pending=pending, starter=starter)
 
 
 def _last_update(db):

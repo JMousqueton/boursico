@@ -27,6 +27,9 @@ struct LoginView: View {
                         Button { Task { await sendCode() } } label: {
                             Label(tr("Recevoir un code", "Get a code"), systemImage: "envelope").frame(maxWidth: .infinity)
                         }.buttonStyle(.borderedProminent).controlSize(.large).disabled(busy || !email.contains("@"))
+                        Button { Task { await passkey() } } label: {
+                            Label(tr("Se connecter avec une passkey", "Log in with a passkey"), systemImage: "person.badge.key").frame(maxWidth: .infinity)
+                        }.buttonStyle(.bordered).controlSize(.large).disabled(busy)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
@@ -62,6 +65,12 @@ struct LoginView: View {
         busy = true; defer { busy = false }
         do { requestId = try await app.requestCode(email: email.trimmingCharacters(in: .whitespaces).lowercased()).requestId; focus = true }
         catch { self.error = message(error) }
+    }
+
+    private func passkey() async {
+        busy = true; defer { busy = false }
+        do { try await app.loginWithPasskey() }
+        catch { if !AppState.isCancel(error) { self.error = message(error) } }
     }
 
     private func verify() async {

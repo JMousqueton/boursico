@@ -9,6 +9,18 @@
     <span class="small muted" id="st-reserved">{% if reserved > 0.005 %}{{ _("dont {r} réservés pour des achats programmés", r=reserved|eur) }}{% endif %}</span></div>
   <div class="card stat"><span class="label">{{ _("Rang") }}</span><b>{{ '#%s'|format(rank) if rank else '—' }}</b></div>
 </section>
+{% if starter %}<section class="card onboard">
+  <h2><i class="fa-solid fa-rocket"></i> {{ _("Bienvenue sur Boursico !") }}</h2>
+  <p>{{ _("Voici comment démarrer en une minute :") }}</p>
+  <ol>
+    <li>{{ _("Vous avez {cash} de capital virtuel : aucun argent réel n'est en jeu.", cash=s.cash|eur) }}</li>
+    <li>{{ _("Achetez votre premier actif (essayez-en un ci-dessous).") }}</li>
+    <li>{{ _("Rejoignez une équipe ou une ligue pour vous mesurer à vos amis.") }}</li>
+  </ol>
+  <div class="muted small">{{ _("Pour commencer") }}</div>
+  <div class="chips">{% for a in starter %}<a href="{{ url_for('main.asset', symbol=a.symbol) }}">{{ a.symbol }} <span class="muted">{{ a.name }}</span></a>{% endfor %}</div>
+  <div class="chips"><a href="{{ url_for('teams.index') }}"><i class="fa-solid fa-users"></i> {{ _("Équipes") }}</a><a href="{{ url_for('leagues.index') }}"><i class="fa-solid fa-trophy"></i> {{ _("Ligues") }}</a></div>
+</section>{% endif %}
 <section class="card">
   <div class="card-head"><h2>{{ _("Positions") }}</h2><span class="muted small">Cours mis à jour : {{ last_update|dt }}</span>
     <form method="get" class="sortsel"><i class="fa-solid fa-arrow-down-wide-short"></i> <span class="sr">{{ _("Trier par") }}</span>
