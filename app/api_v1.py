@@ -94,7 +94,8 @@ def _tz():
 # ------------------------------------------------------------------ authentification
 @bp.get("/health")
 def health():
-    return jsonify(ok=True, time=int(time.time()), api=1)
+    from . import push
+    return jsonify(ok=True, time=int(time.time()), api=1, push={"web": True, "apns": push.apns_enabled()})
 
 
 @bp.post("/auth/code")
@@ -225,7 +226,7 @@ def asset_detail(symbol):
         return err(t("Actif introuvable."), 404)
     pos = db.execute("SELECT quantity, avg_cost_eur FROM positions WHERE user_id=? AND asset_id=?", (uid, a["id"])).fetchone()
     blocked = game.trade_block(db, a)
-    orders = db.execute("SELECT id,kind,trigger_price_eur,percent,status,created_at FROM conditional_orders "
+    orders = db.execute("SELECT id,kind,trigger_price_eur,percent,quantity,status,created_at FROM conditional_orders "
                         "WHERE user_id=? AND asset_id=? AND status='pending' ORDER BY id DESC", (uid, a["id"])).fetchall()
     alerts = db.execute("SELECT * FROM price_alerts WHERE user_id=? AND asset_id=? AND status='pending' ORDER BY id DESC",
                         (uid, a["id"])).fetchall()

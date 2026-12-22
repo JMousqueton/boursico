@@ -39,3 +39,9 @@ dist/
 
 # --- Outils locaux (Claude Code) ---
 .claude/settings.local.json
+
+# iOS
+ios/build/
+ios/**/xcuserdata/
+ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcuserstate

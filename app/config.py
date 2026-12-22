@@ -41,6 +41,12 @@ class Config:
     SMTP_USER = os.environ.get("SMTP_LOGIN") or os.environ.get("SMTP_USER", "")
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
     SMTP_STARTTLS = os.environ.get("SMTP_STARTTLS", "1") == "1"
+    # Push Apple (APNs) : actif uniquement si TOUS les identifiants du compte Apple Developer sont renseignés et la clé .p8 existe
+    APNS_KEY_ID = os.environ.get("APNS_KEY_ID", "").strip()
+    APNS_TEAM_ID = os.environ.get("APNS_TEAM_ID", "").strip()
+    APNS_KEY_FILE = os.environ.get("APNS_KEY_FILE", "").strip()
+    APNS_BUNDLE_ID = os.environ.get("APNS_BUNDLE_ID", "app.boursico.ios").strip()
+    APNS_ENABLED = bool(APNS_KEY_ID and APNS_TEAM_ID and APNS_BUNDLE_ID and APNS_KEY_FILE and os.path.isfile(APNS_KEY_FILE))
     MAIL_FROM = os.environ.get("MAIL_FROM", "Boursico <no-reply@localhost>")
     EMAIL_BRANDED = os.environ.get("EMAIL_BRANDED", "0").strip() == "1"   # emails HTML avec bannière et liens vers BASE_URL
     # LOCALMODE=yes : poste de dev derrière un proxy TLS (Zscaler) -> certificats non vérifiés pour les cours,

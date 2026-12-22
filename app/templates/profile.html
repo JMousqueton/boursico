@@ -19,6 +19,15 @@
   </form>
   <p class="muted small">{{ _("Votre email n'est jamais affiché.") }}</p>
 </div>
+<div class="card" id="push-box" data-on="{{ _('Activer les notifications push') }}" data-off="{{ _('Désactiver les notifications push') }}"
+     data-unsupported="{{ _("Ce navigateur ne gère pas les notifications push.") }}" data-denied="{{ _("Notifications bloquées : autorisez-les dans les réglages du navigateur.") }}"
+     data-enabled="{{ _("Notifications push actives sur cet appareil.") }}" data-sent="{{ _("Notification envoyée.") }}" data-error="{{ _("Erreur, réessayez.") }}">
+  <h2><i class="fa-solid fa-bell"></i> {{ _("Notifications push") }}</h2>
+  <p class="muted small">{{ _("Recevez une alerte sur cet appareil, même site fermé : ordres automatiques, alertes de prix, dividendes, défis. Chaque appareil s'active séparément.") }}</p>
+  <div class="row wrap"><button type="button" class="btn" id="push-toggle">{{ _("Activer les notifications push") }}</button>
+    <button type="button" class="btn small" id="push-test" hidden>{{ _("Envoyer un test") }}</button></div>
+  <p class="muted small" id="push-status" role="status"></p>
+</div>
 <div class="card">
   <h2><i class="fa-solid fa-fingerprint"></i> {{ _("Passkeys") }}</h2>
   <ul class="plain">
@@ -37,4 +46,4 @@
   {% set mine = badges|map(attribute=0)|list %}
   <div class="badges">{% for k, icon, name, desc in all_badges %}<span class="bdg {{ '' if k in mine else 'off' }}" title="{{ _(desc) }}"><i class="fa-solid fa-{{ icon }}"></i> {{ _(name) }}</span>{% endfor %}</div></section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/passkeys.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/passkeys.js') }}"></script><script src="{{ url_for('static', filename='js/push.js') }}"></script>{% endblock %}

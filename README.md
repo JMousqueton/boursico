@@ -111,3 +111,8 @@ sont ignorés (pas de CSRF) ; jetons hachés en base, valables 90 jours glissant
 | Classements | `GET /leaderboard?view=overall|daily|week|month|market`, `GET /players/<handle>`, `GET /challenges` |
 | Équipes | `GET/POST /teams`, `GET /teams/<id>`, `POST /teams/join`, `POST /teams/<id>/leave`, `POST /teams/<id>/kick/<uid>`, `DELETE /teams/<id>` |
 | Notifications | `GET /notifications`, `POST /notifications/read` |
+
+## Notifications push
+
+* **Web** : bouton « Activer les notifications push » dans le profil (service worker `/sw.js`, Web Push avec clés VAPID générées au premier usage dans `instance/vapid_private.pem` — à sauvegarder, sinon les abonnements existants sont perdus). Envoyées pour les mêmes événements que les emails (ordres automatiques, alertes de prix, dividendes, défis), pas pour les ordres passés à la main. Les abonnements expirés sont supprimés automatiquement. Nécessite HTTPS (ou `localhost`).
+* **Apple (app iOS)** : **désactivées tant que `APNS_KEY_ID`, `APNS_TEAM_ID` et `APNS_KEY_FILE` (clé `.p8`) sont vides dans `.env`** ; `/api/v1/health` indique `"apns": false`. L'envoi APNs lui-même n'est pas encore écrit.

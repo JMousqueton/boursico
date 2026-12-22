@@ -55,14 +55,21 @@ def t_fr(msg, **kw):
     return msg.format(**kw) if kw else msg
 
 
-def notify(db, user_id, msg, url=None, _email=True, **kw):
+def notify(db, user_id, msg, url=None, _email=True, _push=None, **kw):
     """Notification dans l'application (msgid français + paramètres) et email si activé par le joueur (et _email)."""
     import json
     db.execute("INSERT INTO notifications(user_id,ts,msg,params,url) VALUES (?,?,?,?,?)",
                (user_id, int(time.time()), msg, json.dumps(kw), url))
     try:
         from flask import has_app_context
-        if not _email or not has_app_context():
+        if not has_app_context():
+            return
+        if _push if _push is not None else _email:   # les ordres passés à la main n'envoient ni email ni push
+            from . import push
+            from .translations import EN as _EN
+            link = url or "/notifications"
+            push.notify_user(db, user_id, {"fr": t_fr(msg, **kw), "en": t_fr(_EN.get(msg, msg), **kw)}, link)
+        if not _email:
             return
         u = db.execute("SELECT email, notify_email FROM users WHERE id=?", (user_id,)).fetchone()
         if u and u["notify_email"]:

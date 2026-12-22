@@ -1,5 +1,17 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Activer les notifications push": "Enable push notifications",
+    "Désactiver les notifications push": "Disable push notifications",
+    "Ce navigateur ne gère pas les notifications push.": "This browser does not support push notifications.",
+    "Notifications bloquées : autorisez-les dans les réglages du navigateur.": "Notifications are blocked: allow them in your browser settings.",
+    "Notifications push actives sur cet appareil.": "Push notifications are active on this device.",
+    "Notification envoyée.": "Notification sent.",
+    "Erreur, réessayez.": "Error, please try again.",
+    "Notifications push": "Push notifications",
+    "Recevez une alerte sur cet appareil, même site fermé : ordres automatiques, alertes de prix, dividendes, défis. Chaque appareil s'active séparément.": "Get an alert on this device even when the site is closed: automatic orders, price alerts, dividends, challenges. Each device is enabled separately.",
+    "Envoyer un test": "Send a test",
+    "Abonnement invalide.": "Invalid subscription.",
+    "Trop d'appareils abonnés.": "Too many subscribed devices.",
     "Investissez sans risque. Battez le marché.": "Invest without risk. Beat the market.",
     "Simulateur boursier gratuit : actions françaises, américaines, allemandes, britanniques et cryptos, sans argent réel. Classement, équipes et défis hebdomadaires.": "Free stock market simulator: French, US, German and UK stocks plus crypto, with no real money. Leaderboard, teams and weekly challenges.",
     "Ouvrir Boursico": "Open Boursico",

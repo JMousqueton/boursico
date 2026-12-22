@@ -6,3 +6,4 @@ yfinance>=0.2.40
 requests>=2.31
 gunicorn>=22.0
 tzdata
+pywebpush>=2.0
