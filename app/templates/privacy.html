@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% block title %}{{ _("Confidentialité") }}{% endblock %}
+{% block content %}
+{% if g.lang == 'en' %}
+<h1><i class="fa-solid fa-user-shield"></i> Privacy policy</h1>
+<div class="rules">
+<section class="card"><h2>Who we are</h2>
+  <p>Boursico is a free stock-market and crypto simulation game (website and iOS app). No real money is involved and nothing here is investment advice. It is run by Julien Mousqueton.
+  {% if contact %}Contact: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% else %}Contact: <a href="https://github.com/jmousqueton/boursico/issues" target="_blank" rel="noopener">GitHub issues</a>.{% endif %}</p></section>
+<section class="card"><h2>What we collect</h2>
+  <ul>
+    <li><b>Email address</b>: used only to send your login code and, if you enable them, email notifications. It is never shown to other players.</li>
+    <li><b>Your game data</b>: portfolio, orders, watchlist, alerts, teams, leagues, badges, ranking. Your public name is shown on leaderboards only if you made your profile public; otherwise you appear as an anonymous <i>User#xxxx</i>.</li>
+    <li><b>Optional profile fields</b>: display name, language, time zone.</li>
+    <li><b>Passkeys</b>: only the public key. Your biometrics (Face ID, Touch ID) never leave your device and are never sent to us.</li>
+    <li><b>Notification identifiers</b>: if you enable push notifications, a browser push address or an Apple device token, used only to deliver your alerts.</li>
+    <li><b>Security logs</b>: IP address and time of sign-ins and sensitive actions, and a session cookie (or an API token in the iOS app, kept in the iOS Keychain).</li>
+  </ul></section>
+<section class="card"><h2>What we do not do</h2>
+  <ul>
+    <li>No advertising, no analytics or tracking SDKs, no sale or sharing of your data.</li>
+    <li>No access to your contacts, photos, location or microphone.</li>
+  </ul></section>
+<section class="card"><h2>Services involved</h2>
+  <ul>
+    <li><b>Market data</b> and <b>company logos</b> are fetched by our server from third-party providers; your personal data is not sent to them.</li>
+    <li><b>Push notifications</b> pass through the push service of your browser (Google, Mozilla, Apple) or Apple's APNs; they only carry the notification text.</li>
+    <li>Emails are sent by our own mail server.</li>
+  </ul></section>
+<section class="card"><h2>Retention and your rights</h2>
+  <ul>
+    <li>Data is kept while your account exists. Daily backups are kept for a short time.</li>
+    <li>You can export your transactions as CSV from the app. To access, correct or delete your account and its data (GDPR), contact us; we reply within 30 days.</li>
+    <li>Sign out of the iOS app to remove its device token and API token.</li>
+  </ul></section>
+<section class="card"><h2>Children</h2>
+  <p>Boursico is not directed at children under 13, and we do not knowingly collect their data.</p></section>
+<section class="card"><h2>Changes</h2>
+  <p>We will update this page if the policy changes. Last update: December 2026.</p></section>
+</div>
+{% else %}
+<h1><i class="fa-solid fa-user-shield"></i> Politique de confidentialité</h1>
+<div class="rules">
+<section class="card"><h2>Qui sommes-nous</h2>
+  <p>Boursico est un jeu gratuit de simulation boursière et crypto (site web et application iOS). Aucun argent réel n'est en jeu et rien ici n'est un conseil en investissement. Le service est exploité par Julien Mousqueton.
+  {% if contact %}Contact : <a href="mailto:{{ contact }}">{{ contact }}</a>.{% else %}Contact : <a href="https://github.com/jmousqueton/boursico/issues" target="_blank" rel="noopener">issues GitHub</a>.{% endif %}</p></section>
+<section class="card"><h2>Ce que nous collectons</h2>
+  <ul>
+    <li><b>Adresse e-mail</b> : sert uniquement à vous envoyer votre code de connexion et, si vous les activez, des notifications par e-mail. Elle n'est jamais montrée aux autres joueurs.</li>
+    <li><b>Vos données de jeu</b> : portefeuille, ordres, favoris, alertes, équipes, ligues, badges, classement. Votre nom n'apparaît dans les classements que si votre profil est public ; sinon vous êtes un anonyme <i>User#xxxx</i>.</li>
+    <li><b>Champs facultatifs du profil</b> : nom affiché, langue, fuseau horaire.</li>
+    <li><b>Passkeys</b> : uniquement la clé publique. Votre biométrie (Face ID, Touch ID) ne quitte jamais votre appareil et ne nous est jamais transmise.</li>
+    <li><b>Identifiants de notification</b> : si vous activez les notifications push, une adresse push du navigateur ou un jeton d'appareil Apple, utilisés uniquement pour livrer vos alertes.</li>
+    <li><b>Journaux de sécurité</b> : adresse IP et heure des connexions et actions sensibles, et un cookie de session (ou un jeton d'API dans l'app iOS, conservé dans le trousseau iOS).</li>
+  </ul></section>
+<section class="card"><h2>Ce que nous ne faisons pas</h2>
+  <ul>
+    <li>Aucune publicité, aucun outil d'analyse ou de pistage, aucune vente ni partage de vos données.</li>
+    <li>Aucun accès à vos contacts, photos, position ou micro.</li>
+  </ul></section>
+<section class="card"><h2>Services tiers</h2>
+  <ul>
+    <li>Les <b>cours</b> et les <b>logos</b> sont récupérés par notre serveur auprès de fournisseurs tiers ; vos données personnelles ne leur sont pas transmises.</li>
+    <li>Les <b>notifications push</b> passent par le service de votre navigateur (Google, Mozilla, Apple) ou par APNs d'Apple ; elles ne contiennent que le texte de la notification.</li>
+    <li>Les e-mails partent de notre propre serveur de messagerie.</li>
+  </ul></section>
+<section class="card"><h2>Durée de conservation et vos droits</h2>
+  <ul>
+    <li>Les données sont conservées tant que votre compte existe. Les sauvegardes quotidiennes sont gardées peu de temps.</li>
+    <li>Vous pouvez exporter vos transactions en CSV depuis l'application. Pour accéder à vos données, les corriger ou supprimer votre compte (RGPD), contactez-nous ; nous répondons sous 30 jours.</li>
+    <li>Déconnectez-vous de l'app iOS pour supprimer son jeton d'appareil et son jeton d'API.</li>
+  </ul></section>
+<section class="card"><h2>Enfants</h2>
+  <p>Boursico ne s'adresse pas aux enfants de moins de 13 ans et nous ne collectons pas sciemment leurs données.</p></section>
+<section class="card"><h2>Modifications</h2>
+  <p>Cette page sera mise à jour si la politique change. Dernière mise à jour : décembre 2026.</p></section>
+</div>
+{% endif %}
+{% endblock %}

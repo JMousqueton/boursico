@@ -288,6 +288,11 @@ def conditional_delete(oid):
     return redirect(_back())
 
 
+@bp.route("/privacy")
+def privacy():
+    return render_template("privacy.html", contact=current_app.config.get("CONTACT_EMAIL"))
+
+
 @bp.route("/rules")
 def rules():
     db = get_db()

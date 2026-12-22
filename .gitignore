@@ -48,3 +48,6 @@ ios/*.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Clés Apple (APNs)
 *.p8
+
+# Captures App Store (générées, 10 fichiers ~ 5 Mo)
+ios/AppStore/screenshots/

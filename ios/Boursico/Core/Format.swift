@@ -1,7 +1,10 @@
 import SwiftUI
 
 func eur(_ v: Double, _ digits: Int = 2) -> String {
-    v.formatted(.currency(code: "EUR").precision(.fractionLength(digits)))
+    // En français : « 10 781,77 € » (symbole après le montant), quel que soit le réglage de région de l'appareil.
+    let style = FloatingPointFormatStyle<Double>.Currency(code: "EUR").precision(.fractionLength(digits))
+    let fr = Locale.preferredLanguages.first?.hasPrefix("fr") == true
+    return v.formatted(fr ? style.locale(Locale(identifier: "fr_FR")) : style)
 }
 func eurAuto(_ v: Double) -> String { eur(v, abs(v) < 1 ? 4 : 2) }
 func pct(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always())) + " %" }
