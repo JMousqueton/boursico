@@ -94,3 +94,20 @@ Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/te
 6. si l'application ne répond pas après la mise à jour, **retour automatique** au commit précédent (`git reset --hard`, dépendances, redémarrage).
 
 Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:5000`). Les migrations de la base sont appliquées automatiquement au démarrage.
+
+## API mobile (`/api/v1`)
+
+JSON, pour l'application iOS. Authentification par jeton : `POST /api/v1/auth/code {email}` (renvoie `request_id`, envoie le code à 8 chiffres),
+puis `POST /api/v1/auth/verify {request_id, code, device_name}` (renvoie `token`), ensuite `Authorization: Bearer bsc_…`. Les cookies de session
+sont ignorés (pas de CSRF) ; jetons hachés en base, valables 90 jours glissants, révoqués par `POST /auth/logout`. Les erreurs suivent `Accept-Language`.
+
+| Domaine | Routes |
+|---|---|
+| Compte | `GET/PATCH /me`, `GET /health` |
+| Portefeuille | `GET /portfolio`, `GET /portfolio/history?range=` , `GET /stats`, `GET /badges` |
+| Marchés | `GET /assets?market=&q=&watchlist=1&held=1`, `GET /assets/<symbole>`, `GET /assets/<symbole>/history?range=&candles=1`, `POST /assets/<symbole>/watch` |
+| Ordres | `POST /orders`, `POST /orders/conditional` (take_profit, stop_loss, limit_buy), `POST /orders/queued`, `GET /orders/pending`, `POST /orders/<id>/cancel`, `DELETE /orders/<id>`, `GET /transactions`, `GET /transactions/<id>` |
+| Alertes | `POST /alerts`, `POST /alerts/<id>/cancel` |
+| Classements | `GET /leaderboard?view=overall|daily|week|month|market`, `GET /players/<handle>`, `GET /challenges` |
+| Équipes | `GET/POST /teams`, `GET /teams/<id>`, `POST /teams/join`, `POST /teams/<id>/leave`, `POST /teams/<id>/kick/<uid>`, `DELETE /teams/<id>` |
+| Notifications | `GET /notifications`, `POST /notifications/read` |

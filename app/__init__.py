@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from flask import Flask, g, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import admin, auth, backup, db as dbm, i18n, leagues, logos, market, security, teams, tz as tzmod, views
+from . import admin, api_v1, auth, backup, db as dbm, i18n, leagues, logos, market, security, teams, tz as tzmod, views
 from .config import Config
 from . import game
 from .game import public_name
@@ -40,7 +40,7 @@ def create_app(config=None):
     i18n.init_app(app)
     app.before_request(security.load_user)
     app.after_request(security.add_security_headers)
-    for bp in (views.bp, auth.bp, admin.bp, leagues.bp, teams.bp, logos.bp):
+    for bp in (views.bp, api_v1.bp, auth.bp, admin.bp, leagues.bp, teams.bp, logos.bp):
         app.register_blueprint(bp)
 
     tz = ZoneInfo(app.config["TIMEZONE"])
