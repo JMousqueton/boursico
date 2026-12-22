@@ -128,3 +128,5 @@ table.big td:first-child{min-width:12rem}
 .toast-x{background:none;border:0;color:inherit;font-size:1.2rem;line-height:1;cursor:pointer;opacity:.6;padding:0 .2rem}.toast-x:hover{opacity:1}
 @keyframes toast-in{from{opacity:0;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+@media (min-width:861px) and (max-width:1100px){.topbar{gap:.5rem;padding:.7rem .6rem}#nav{gap:.1rem}#nav a,#nav button.link{padding:.45rem .5rem}#nav a.money{gap:.6rem;padding:.3rem .5rem}}

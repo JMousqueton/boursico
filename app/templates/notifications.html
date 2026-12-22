@@ -9,6 +9,6 @@
   {% for n in items %}<li class="{{ 'unread' if n.unread }}"><span>{% if n.url %}<a href="{{ n.url }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</span><span class="muted small">{{ n.ts|dt }}</span></li>
   {% else %}<li class="muted">{{ _("Aucune notification.") }}</li>{% endfor %}
   </ul>
-  <p class="muted small">{{ _("Vous êtes aussi prévenu par email (désactivable dans votre profil).") }}</p>
+  <p class="muted small">{{ _("Les ordres automatiques, alertes et dividendes sont aussi envoyés par email (désactivable dans votre profil).") }}</p>
 </div>
 {% endblock %}

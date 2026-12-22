@@ -1,5 +1,6 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Les ordres automatiques, alertes et dividendes sont aussi envoyés par email (désactivable dans votre profil).": "Automatic orders, alerts and dividends are also sent by email (can be turned off in your profile).",
     "Fermer": "Close",
     "Ordre n°{id} exécuté : achat de {q} {s} à {p} € (frais {f} €).": "Order #{id} executed: bought {q} {s} at €{p} (fees €{f}).",
     "Ordre n°{id} exécuté : vente de {q} {s} à {p} € (frais {f} €).": "Order #{id} executed: sold {q} {s} at €{p} (fees €{f}).",
