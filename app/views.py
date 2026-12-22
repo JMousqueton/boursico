@@ -212,6 +212,12 @@ def trade():
         msg = "Achat exécuté : {q} × {n} à {p} (frais {f})." if request.form.get("side") == "buy" \
             else "Vente exécutée : {q} × {n} à {p} (frais {f})."
         flash(t(msg, q=f["qty"](qty), n=a["name"], p=f["eur"](price), f=f["eur"](fee)), "success")
+        tid = db.execute("SELECT MAX(id) FROM transactions WHERE user_id=?", (g.user["id"],)).fetchone()[0]
+        buy = request.form.get("side") == "buy"
+        game.notify(db, g.user["id"], "Ordre n°{id} exécuté : achat de {q} {s} à {p} € (frais {f} €)." if buy
+                    else "Ordre n°{id} exécuté : vente de {q} {s} à {p} € (frais {f} €).",
+                    url=url_for("main.order_detail", tid=tid), _email=False, id=tid, q=f"{qty:g}", s=a["symbol"],
+                    p=f"{price:,.2f}", f=f"{fee:,.2f}")
     except game.TradeError as e:
         flash(t(e.msg, **e.kw), "error")
     sym = db.execute("SELECT symbol FROM assets WHERE id=?", (request.form.get("asset_id", type=int),)).fetchone()

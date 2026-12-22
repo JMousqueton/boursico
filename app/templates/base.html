@@ -41,9 +41,11 @@
   </nav>
 </header>
 <main class="container {% block mainclass %}{% endblock %}">
-  {% for cat, msg in get_flashed_messages(with_categories=true) %}
-    <div class="flash {{ cat }}" role="status">{{ msg }}</div>
-  {% endfor %}
+  {% set _fl = get_flashed_messages(with_categories=true) %}
+  {% if _fl %}<div class="toasts" aria-live="polite">
+  {% for cat, msg in _fl %}
+    <div class="flash toast {{ cat }}" role="{{ 'alert' if cat == 'error' else 'status' }}"><i class="fa-solid fa-{{ 'circle-exclamation' if cat == 'error' else 'circle-check' }}"></i><span>{{ msg }}</span><button type="button" class="toast-x" aria-label="{{ _("Fermer") }}">×</button></div>
+  {% endfor %}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
 <div class="langs">

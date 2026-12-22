@@ -1,5 +1,8 @@
 """Traductions anglaises. Clé = texte français d'origine (msgid)."""
 EN = {
+    "Fermer": "Close",
+    "Ordre n°{id} exécuté : achat de {q} {s} à {p} € (frais {f} €).": "Order #{id} executed: bought {q} {s} at €{p} (fees €{f}).",
+    "Ordre n°{id} exécuté : vente de {q} {s} à {p} € (frais {f} €).": "Order #{id} executed: sold {q} {s} at €{p} (fees €{f}).",
     "Les achats programmés (achat limite, achat à l'ouverture) réservent leur montant estimé (quantité × cours, écart et frais compris) : il est déduit de vos liquidités disponibles tant que l'ordre est en attente, et libéré s'il est annulé ou expire. Votre valeur totale ne change pas.": "Scheduled buys (limit buy, buy at open) reserve their estimated amount (quantity × price, spread and fees included): it is deducted from your available cash while the order is pending, and released if it is cancelled or expires. Your total value does not change.",
     "Liquidités disponibles": "Available cash", "Réservé (ordres programmés)": "Reserved (scheduled orders)",
     "dont {r} réservés pour des achats programmés": "of which {r} reserved for scheduled buys", "{r} réservés": "{r} reserved",

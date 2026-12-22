@@ -3,6 +3,13 @@
   const csrf = () => document.querySelector('meta[name=csrf]').content;
   window.SF = { csrf };
 
+  // Toasts (messages flash) : disparition automatique, clic pour fermer
+  document.querySelectorAll('.toast').forEach(t => {
+    const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 320); };
+    t.querySelector('.toast-x').addEventListener('click', close);
+    setTimeout(close, t.classList.contains('error') ? 9000 : 6000);
+  });
+
   // Menu mobile
   const b = document.getElementById('burger'), nav = document.getElementById('nav');
   if (b) b.addEventListener('click', () => b.setAttribute('aria-expanded', nav.classList.toggle('open')));
