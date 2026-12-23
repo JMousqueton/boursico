@@ -105,9 +105,8 @@ def auth_code():
     email = (body().get("email") or "").strip().lower()
     if not web_auth.EMAIL_RE.match(email):
         return err(t("Adresse email invalide."), 400)
-    from .security import rate_limited
     rid = secrets.token_urlsafe(32)
-    if not rate_limited(f"mail:{email}", 3, 900):
+    if not web_auth.mail_limited(email):
         web_auth._send_code(email, rid)
     return jsonify(request_id=rid, digits=web_auth.CODE_DIGITS, expires_in=web_auth.CODE_TTL)
 

@@ -121,7 +121,7 @@ Aucune autre donnée : pas de position, contacts, photos, analytics, publicité.
 
 ## Notes pour l'équipe de révision (App Review Information)
 
-> Boursico is a stock and crypto trading *simulation* game: virtual money only, no real transactions, no in-app purchases. Sign-in uses a one-time 8-digit code sent by email. Demo account for review: email `<à créer>` with fixed code `<à créer>`. Prices come from public market data; company logos from logo.dev. Privacy policy: https://boursico.app/privacy
+> Boursico is a stock and crypto trading *simulation* game: virtual money only, no real transactions, no in-app purchases. Sign-in uses a one-time 8-digit code sent by email. Demo account for review: email `<DEMO_EMAIL du .env>` with fixed code `<DEMO_CODE du .env>` (requires APPLE_DEMO_ACCOUNT=True on the server; no email is sent for this account: enter the address, tap continue, then type the code). Prices come from public market data; company logos from logo.dev. Privacy policy: https://boursico.app/privacy
 
 (Compte de démonstration pour les relecteurs : **à créer côté serveur** avant la soumission publique, car ils ne peuvent pas lire un e-mail.)
 

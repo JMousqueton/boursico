@@ -128,3 +128,7 @@ sont ignorés (pas de CSRF) ; jetons hachés en base, valables 90 jours glissant
 * **Widget** (petit et moyen) : total, gain/perte et rang, plus une courbe sur 7 jours en taille moyenne. Il lit le jeton dans un trousseau partagé avec l'app.
 * **Bannière « Télécharger l'app »** : affichée sur iPhone/iPad/iPod (Safari ou autre) si `IOS_APP_URL` est renseigné dans `.env` (lien TestFlight public ou App Store) ; masquée 14 jours après fermeture. Vide = pas de bannière.
 * **Accueil** : un joueur sans position voit une carte de démarrage (web et iOS) avec des actifs suggérés.
+
+## Compte de démonstration (relecteurs App Store)
+
+`APPLE_DEMO_ACCOUNT=True` (faux par défaut), `DEMO_EMAIL` et `DEMO_CODE` (8 chiffres) dans `.env` : cette adresse seule se connecte avec ce code fixe, sans e-mail, sans limite de demandes, sur le web comme dans l'app. Avec `APPLE_DEMO_ACCOUNT` absent ou à False, le code fixe est ignoré même si les deux autres lignes restent. Le compte est créé au premier login avec le capital de départ. Utilise une adresse jetable (par ex. `review@boursico.app`) et un code que tu ne réutilises nulle part ; donne-les uniquement dans les notes de revue Apple, et repasse `APPLE_DEMO_ACCOUNT` à False une fois l'app validée.

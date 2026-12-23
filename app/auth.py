@@ -60,7 +60,7 @@ def login():
             return render_template("login.html", next=nxt), 400
         pending = session.get("login") or {}
         # Limite par adresse : évite d'inonder une boîte mail (un code déjà demandé ici reste alors utilisable)
-        limited = rate_limited(f"mail:{email}", 3, 900)
+        limited = mail_limited(email)
         if not limited or pending.get("email") != email:
             pending = {"rid": secrets.token_urlsafe(32), "email": email}
         if not limited:
@@ -71,8 +71,26 @@ def login():
     return render_template("login.html", next=nxt)
 
 
+def _is_demo(email):
+    """Compte de démonstration (relecteurs App Store) : code fixe, jamais d'e-mail."""
+    c = current_app.config
+    return bool(c.get("APPLE_DEMO_ACCOUNT") and c.get("DEMO_EMAIL") and c.get("DEMO_CODE") and re.fullmatch(r"\d{%d}" % CODE_DIGITS, c["DEMO_CODE"])
+                and email == c["DEMO_EMAIL"])
+
+
+def mail_limited(email):
+    """Limite par adresse (3 demandes / 15 min) ; le compte de démonstration n'est pas limité."""
+    return False if _is_demo(email) else rate_limited(f"mail:{email}", 3, 900)
+
+
 def _send_code(email, rid):
     db = get_db()
+    if _is_demo(email):
+        now = int(time.time())
+        code = current_app.config["DEMO_CODE"]
+        db.execute("INSERT INTO login_codes(request_hash,code_hash,email,created_at,expires_at,ip) VALUES (?,?,?,?,?,?)",
+                   (_hash(rid), _code_hash(rid, code), email, now, now + CODE_TTL, client_ip()))
+        return
     user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     if user is None and get_setting(db, "signup_open") != "1" and email not in current_app.config["ADMIN_EMAILS"]:
         audit(db, "login.signup_closed", None, client_ip(), email)

@@ -55,6 +55,11 @@ class Config:
     EMAIL_BRANDED = os.environ.get("EMAIL_BRANDED", "0").strip() == "1"   # emails HTML avec bannière et liens vers BASE_URL
     # LOCALMODE=yes : poste de dev derrière un proxy TLS (Zscaler) -> certificats non vérifiés pour les cours,
     # et les emails (codes de connexion) sont écrits dans ./tmp/magic_links.log au lieu d'être envoyés par email.
+    # Compte de démonstration pour les relecteurs de l'App Store : cette adresse se connecte avec un code fixe
+    # (8 chiffres), sans e-mail. Inactif tant que APPLE_DEMO_ACCOUNT n'est pas à True. N'utiliser que pour un compte jetable.
+    APPLE_DEMO_ACCOUNT = os.environ.get("APPLE_DEMO_ACCOUNT", "false").strip().lower() in ("true", "yes", "y", "1", "on")
+    DEMO_EMAIL = os.environ.get("DEMO_EMAIL", "").strip().lower()
+    DEMO_CODE = os.environ.get("DEMO_CODE", "").strip()
     LOCALMODE = os.environ.get("LOCALMODE", "no").strip().lower() in ("yes", "y", "true", "1")
     BACKUP_DIR = str((ROOT / os.environ.get("BACKUP_DIR", "backups")).resolve())
     BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14") or 14)       # nombre de sauvegardes conservées
