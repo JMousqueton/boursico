@@ -2,15 +2,15 @@
 """Mise à jour de Boursico (inspiré du update.sh de Yet-Another-Blog).
 
 Étapes : fetch → (sauvegarde de la base + mémorisation du commit actuel) → git pull --ff-only
-         → pip install si requirements.txt a changé → redémarrage (--restart) → contrôle /healthz
+         → pip install si requirements.txt a changé → redémarrage (sauf --no-restart) → contrôle /healthz
          → retour automatique à l'ancienne version si l'application ne répond pas après la mise à jour.
 
 Usage :
-    python3 update.py                   # tire les changements et met à jour les dépendances si nécessaire
+    python3 update.py                   # tire les changements, met à jour les dépendances, redémarre le service puis contrôle la santé
     python3 update.py --check           # vérifie seulement (code de sortie : 0 à jour, 10 mise à jour disponible, 1 erreur)
-    python3 update.py --restart         # + redémarre le service si quelque chose a changé, puis contrôle la santé
-    python3 update.py --restart --service finsim            # nom du service systemd (défaut : $FINSIM_SERVICE ou finsim)
-    python3 update.py --restart --restart-cmd "supervisorctl restart finsim"
+    python3 update.py --no-restart      # sans redémarrage (à faire à la main ensuite)
+    python3 update.py --service finsim            # nom du service systemd (défaut : $FINSIM_SERVICE ou finsim)
+    python3 update.py --restart-cmd "supervisorctl restart finsim"
     python3 update.py --stash           # met de côté (git stash) les modifications locales au lieu de refuser
     python3 update.py --force-pip       # réinstalle les dépendances même si requirements.txt n'a pas changé
     python3 update.py --log /var/log/finsim-update.log      # écrit aussi dans un fichier (ou LOG=chemin)
@@ -213,7 +213,8 @@ def main():
     global LOG_FILE
     ap = argparse.ArgumentParser(description="Met à jour Boursico (git pull + pip + redémarrage + contrôle de santé).")
     ap.add_argument("--check", action="store_true", help="vérifie seulement, ne modifie rien (sortie 10 si une mise à jour existe)")
-    ap.add_argument("--restart", action="store_true", help="redémarre le service si le code ou les dépendances ont changé")
+    ap.add_argument("--restart", action="store_true", help=argparse.SUPPRESS)  # conservé : redémarrer est maintenant le défaut
+    ap.add_argument("--no-restart", action="store_true", help="ne redémarre pas le service (par défaut il l'est si le code ou les dépendances ont changé)")
     ap.add_argument("--service", default=os.environ.get("FINSIM_SERVICE", "finsim"), help="nom du service systemd (défaut : finsim)")
     ap.add_argument("--restart-cmd", help="commande de redémarrage personnalisée")
     ap.add_argument("--stash", action="store_true", help="met de côté les modifications locales (git stash) au lieu de refuser")
@@ -223,6 +224,7 @@ def main():
     ap.add_argument("--url", help="URL de base pour le contrôle de santé (défaut : déduite de GUNICORN_BIND, sinon http://127.0.0.1:8000)")
     ap.add_argument("--log", default=os.environ.get("LOG"), help="fichier de journal (aussi via la variable LOG)")
     a = ap.parse_args()
+    a.restart = not a.no_restart  # le redémarrage est le comportement par défaut ; --restart reste accepté
     LOG_FILE = a.log if a.log and a.log.upper() not in ("FALSE", "0", "NO") else None
     env = dotenv()
 
@@ -285,7 +287,7 @@ def main():
         return
 
     if not a.restart:
-        log("redémarrez maintenant l'application pour appliquer la mise à jour (ou relancez avec --restart).")
+        log("redémarrez maintenant l'application pour appliquer la mise à jour (--no-restart était demandé).")
         return
 
     healthy = restart_service(a.service, a.restart_cmd)

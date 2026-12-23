@@ -90,10 +90,10 @@ Un joueur peut créer ou rejoindre **une** équipe (code d'invitation, page `/te
 2. sauvegarde de la base avant de toucher à quoi que ce soit (`backups/preupdate-*.db.gz`, 5 conservées, vérification de l'espace disque et de l'intégrité) ;
 3. `git pull --ff-only` (refuse s'il y a des modifications locales, sauf `--stash`) ;
 4. `pip install -r requirements.txt` uniquement si `requirements.txt` a changé ;
-5. avec `--restart` : redémarrage du service (systemd `finsim` par défaut, `--service NOM`, sinon `docker compose up -d --build`, ou `--restart-cmd "…"` ; `sudo` ajouté automatiquement hors root), puis contrôle de `/healthz` ;
+5. redémarrage du service (par défaut, sauf `--no-restart`)  (systemd `finsim` par défaut, `--service NOM`, sinon `docker compose up -d --build`, ou `--restart-cmd "…"` ; `sudo` ajouté automatiquement hors root), puis contrôle de `/healthz` ;
 6. si l'application ne répond pas après la mise à jour, **retour automatique** au commit précédent (`git reset --hard`, dépendances, redémarrage).
 
-Options : `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:8000`, comme `gunicorn.conf.py`). Les migrations de la base sont appliquées automatiquement au démarrage.
+Options : `--no-restart` (ne redémarre pas ; l'ancien `--restart` reste accepté et ne change rien), `--check` (ne modifie rien ; code de sortie 0 = à jour, 10 = mise à jour disponible, 1 = erreur), `--force-pip`, `--no-backup`, `--no-health`, `--url`, `--log FICHIER` (ou variable `LOG`). L'URL de santé est déduite de `GUNICORN_BIND` (sinon `http://127.0.0.1:8000`, comme `gunicorn.conf.py`). Les migrations de la base sont appliquées automatiquement au démarrage.
 
 ## Application iOS
 
