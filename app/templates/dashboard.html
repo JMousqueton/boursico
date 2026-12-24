@@ -54,7 +54,7 @@
   <div class="table-wrap nox"><table class="big fit">
     <thead><tr><th>{{ _("Actif") }}</th><th>{{ _("Type") }}</th><th class="r">{{ _("Seuil") }}</th><th class="r">{{ _("Cours") }}</th><th class="r">{{ _("% / qté") }}</th><th>{{ _("Statut") }}</th><th></th></tr></thead>
     <tbody>
-    {% for o in orders %}<tr class="{{ 'off' if o.status in ('cancelled', 'expired') }}">
+    {% for o in orders %}<tr class="{{ 'off' if o.status != 'pending' }}">
       <td>{{ logo(o.symbol) }}<a href="{{ url_for('main.asset', symbol=o.symbol) }}"><b>{{ o.symbol }}</b></a> <span class="muted">{{ o.name }}</span></td>
       <td><span class="chip {{ 'down' if o.kind in ('stop_loss', 'queued_sell') else 'up' }}"{% if o.open_tip %} title="{{ o.open_tip }}"{% endif %}>{{ _("Achat limite") if o.kind == 'limit_buy' else (_("Achat à l'ouverture") if o.kind == 'queued_buy' else (_("Vente à l'ouverture") if o.kind == 'queued_sell' else (_("Gain") if o.kind == 'take_profit' else _("Stop-loss")))) }}</span></td>
       <td class="r">{% if o.kind in ('queued_buy', 'queued_sell') %}—{% else %}{{ '≥' if o.kind == 'take_profit' else '≤' }} {{ o.trigger_price_eur|eur }}{% endif %}</td><td class="r">{{ o.last_price_eur|eur }}</td><td class="r">{% if o.kind in ('limit_buy', 'queued_buy', 'queued_sell') %}{{ o.quantity|qty }}{% else %}{{ o.percent }} %{% endif %}</td>
