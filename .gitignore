@@ -52,3 +52,4 @@ ios/*.xcodeproj/project.xcworkspace/xcuserdata/
 # Captures App Store (générées, 10 fichiers ~ 5 Mo)
 ios/AppStore/screenshots/
 ios/AppStore/screenshots_6.3/
+ios/AppStore/screenshots_ipad/

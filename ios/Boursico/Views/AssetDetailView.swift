@@ -104,7 +104,7 @@ struct AssetDetailView: View {
                     Text(tr("En attente", "Pending")).font(.headline)
                     ForEach(d.pendingOrders) { o in
                         HStack {
-                            Text("\(autoKindName(o.kind)) @ \(eurAuto(o.triggerPriceEur))" + (o.percent.map { " · \($0)%" } ?? "")).font(.subheadline)
+                            Text(pendingDetail(o)).font(.subheadline)
                             Spacer()
                             Button(role: .destructive) { Task { await cancel("/orders/\(o.id)/cancel") } } label: { Image(systemName: "xmark.circle.fill") }
                         }
@@ -302,4 +302,13 @@ struct AlertSheet: View {
             app.show(tr("Alerte enregistrée", "Alert saved")); dismiss() }
         catch { self.error = message(error) }
     }
+}
+
+/// Les ordres « à l'ouverture » n'ont pas de seuil (ils s'exécutent au premier cours) : on n'affiche que la quantité ou le pourcentage.
+func pendingDetail(_ o: PendingOrder) -> String {
+    if o.kind == "queued_buy" || o.kind == "queued_sell" {
+        let size = o.quantity.map { qty($0) } ?? o.percent.map { "\($0)%" } ?? ""
+        return autoKindName(o.kind) + (size.isEmpty ? "" : " · " + size)
+    }
+    return "\(autoKindName(o.kind)) @ \(eurAuto(o.triggerPriceEur))" + (o.percent.map { " · \($0)%" } ?? "")
 }
